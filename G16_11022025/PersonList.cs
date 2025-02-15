@@ -6,14 +6,27 @@
     {
         public new void Add(Person item)
         {
-            foreach (Person person in this)
-            {
-                if (person.Id == item.Id)
-                {
-                    throw new ArgumentException("Person with the same ID already exists.");
-                }
-            }
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            ValidateId(item);
             base.Add(item);
+        }
+
+        public new void Insert(int index, Person item)
+        {
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            ValidateId(item);
+            base.Insert(index, item);
+        }
+
+        public new Person this[int index]
+        {
+            get => base[index];
+            set
+            {
+                if (value == null) throw new ArgumentNullException(nameof(value));
+                ValidateId(value);
+                base[index] = value;
+            }
         }
 
         public static void SaveToTextFile(string filePath, IEnumerable<Person> personList)
@@ -51,6 +64,17 @@
         public static PersonList LoadFromBinaryFile(string filePath)
         {
             throw new NotImplementedException();
+        }
+
+        private void ValidateId(Person item)
+        {
+            foreach (Person person in this)
+            {
+                if (person.Id == item.Id)
+                {
+                    throw new ArgumentException("Person with the same ID already exists.");
+                }
+            }
         }
     }
 }
