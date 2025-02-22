@@ -37,7 +37,7 @@
             if (filePath == null) throw new ArgumentNullException(nameof(filePath));
             if (personList == null) throw new ArgumentNullException(nameof(personList));
 
-            using StreamWriter writer = new StreamWriter(filePath);
+            using StreamWriter writer = new(filePath);
             foreach (Person person in personList)
             {
                 writer.WriteLine($"{person.Id};{person.FirstName};{person.LastName};{person.BirthDate:yyyy-MM-dd};{(byte)person.Gender}");
@@ -48,25 +48,69 @@
         {
             if (filePath == null) throw new ArgumentNullException(nameof(filePath));
             if (!File.Exists(filePath)) throw new FileNotFoundException("File not found.", filePath);
-            List<Person> personList = new List<Person>();
-            using StreamReader reader = new StreamReader(filePath);
-            string line;
-            while ((line = reader.ReadLine()) != null)
+
+            List<Person> personList = new();
+            HashSet<int> idSet = new();
+            using StreamReader reader = new(filePath);
+
+            while (!reader.EndOfStream)
             {
-                string[] parts = line.Split(';');
-                //...
+                string[] parts = reader.ReadLine()!.Split(';');
+                int id = int.Parse(parts[0]);
+                if (!idSet.Add(id))
+                {
+                    throw new ArgumentException($"Person with the ID {id} already exists.");
+                }
+                personList.Add(new Person(
+                    id,
+                    parts[1],
+                    parts[2],
+                    DateTime.Parse(parts[3]),
+                    (GenderType)byte.Parse(parts[4])));
             }
             return personList;
         }
 
         public static void SaveToBinaryFile(string filePath, PersonList personList)
         {
-            throw new NotImplementedException();
+            if (filePath == null) throw new ArgumentNullException(nameof(filePath));
+            if (personList == null) throw new ArgumentNullException(nameof(personList));
+
+            using BinaryWriter writer = new(new FileStream(filePath, FileMode.Create));
+            foreach (Person person in personList)
+            {
+                writer.Write(person.Id);
+                writer.Write(person.FirstName);
+                writer.Write(person.LastName);
+                writer.Write(person.BirthDate.ToBinary());
+                writer.Write((byte)person.Gender);
+            }
         }
 
+        //ToDo: use yield return.
         public static PersonList LoadFromBinaryFile(string filePath)
         {
-            throw new NotImplementedException();
+            if (filePath == null) throw new ArgumentNullException(nameof(filePath));
+            if (!File.Exists(filePath)) throw new FileNotFoundException("File not found.", filePath);
+
+            PersonList personList = new();
+            HashSet<int> idSet = new();
+            using BinaryReader reader = new(new FileStream(filePath, FileMode.Open));
+            while (reader.PeekChar() != -1)
+            {
+                int id = reader.ReadInt32();
+                if (!idSet.Add(id))
+                {
+                    throw new ArgumentException($"Person with the ID {id} already exists.");
+                }
+                personList.Add(new Person(
+                    id,
+                    reader.ReadString(),
+                    reader.ReadString(),
+                    DateTime.FromBinary(reader.ReadInt64()),
+                    (GenderType)reader.ReadByte()));
+            }
+            return personList;
         }
 
         private void ValidateId(Person item)
