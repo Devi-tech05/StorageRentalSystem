@@ -24,7 +24,10 @@
             set
             {
                 if (value == null) throw new ArgumentNullException(nameof(value));
-                ValidateId(value);
+                if (value.Id != this[index].Id)
+                {
+                    ValidateId(value);
+                }
                 base[index] = value;
             }
         }
