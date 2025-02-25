@@ -4,6 +4,33 @@
     //ToDo: დავწეროთ ჩაწერის და წაკითხვის ფუნქციები.
     public class PersonList : List<Person>
     {
+        public new void InsertRange(int index, IEnumerable<Person> items)
+        {
+            PersonList list = new();
+            for (int i = 0; i < Count; i++)
+            {
+                list.Add(this[i]);
+            }
+
+            foreach (Person item in items)
+            {
+                list.Insert(index, item);
+                index++;
+            }
+
+            Clear();
+
+            foreach (Person item in list)
+            {
+                Add(item);
+            }
+        }
+
+        public new void AddRange(IEnumerable<Person> items)
+        {
+            InsertRange(0, items);
+        }
+
         public new void Add(Person item)
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
