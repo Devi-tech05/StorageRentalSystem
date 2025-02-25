@@ -48,8 +48,7 @@
         {
             if (filePath == null) throw new ArgumentNullException(nameof(filePath));
             if (!File.Exists(filePath)) throw new FileNotFoundException("File not found.", filePath);
-
-            List<Person> personList = new();
+            
             HashSet<int> idSet = new();
             using StreamReader reader = new(filePath);
 
@@ -61,14 +60,13 @@
                 {
                     throw new ArgumentException($"Person with the ID {id} already exists.");
                 }
-                personList.Add(new Person(
+                yield return new Person(
                     id,
                     parts[1],
                     parts[2],
                     DateTime.Parse(parts[3]),
-                    (GenderType)byte.Parse(parts[4])));
+                    (GenderType)byte.Parse(parts[4]));
             }
-            return personList;
         }
 
         public static void SaveToBinaryFile(string filePath, PersonList personList)
@@ -88,12 +86,11 @@
         }
 
         //ToDo: use yield return.
-        public static PersonList LoadFromBinaryFile(string filePath)
+        public static IEnumerable<Person> LoadFromBinaryFile(string filePath)
         {
             if (filePath == null) throw new ArgumentNullException(nameof(filePath));
             if (!File.Exists(filePath)) throw new FileNotFoundException("File not found.", filePath);
 
-            PersonList personList = new();
             HashSet<int> idSet = new();
             using BinaryReader reader = new(new FileStream(filePath, FileMode.Open));
             while (reader.PeekChar() != -1)
@@ -103,14 +100,13 @@
                 {
                     throw new ArgumentException($"Person with the ID {id} already exists.");
                 }
-                personList.Add(new Person(
+                yield return new Person(
                     id,
                     reader.ReadString(),
                     reader.ReadString(),
                     DateTime.FromBinary(reader.ReadInt64()),
-                    (GenderType)reader.ReadByte()));
+                    (GenderType)reader.ReadByte());
             }
-            return personList;
         }
 
         private void ValidateId(Person item)
