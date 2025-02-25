@@ -13,7 +13,8 @@
             personList.Add(person1);
             personList.Add(person2);
             personList.Add(person3);
-            personList[0] = person4;
+            (personList as List<Person>).Add(person4);
+            //personList[0] = person4;
             //PersonList.SaveToTextFile("H:\\persons.txt", personList);
 
             foreach (Person person in personList)

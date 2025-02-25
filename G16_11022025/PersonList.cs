@@ -119,7 +119,7 @@
             {
                 if (person.Id == item.Id)
                 {
-                    throw new ArgumentException("Person with the same ID already exists.");
+                    throw new ArgumentException($"Person with the ID {item.Id} already exists.");
                 }
             }
         }
