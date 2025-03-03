@@ -17,6 +17,12 @@
             //personList[0] = person4;
             //PersonList.SaveToTextFile("H:\\persons.txt", personList);
 
+            List<Person> list = new PersonList();
+            list.Add(person1);
+            list.Add(person1);
+
+            personList = (PersonList)list;
+
             foreach (Person person in personList)
             {
                 Console.WriteLine(person);
