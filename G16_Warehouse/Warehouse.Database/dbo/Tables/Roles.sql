@@ -1,4 +1,5 @@
 ﻿-- Lookup Tables
+
 create table Roles
 (
     RoleId int primary key identity(1, 1),

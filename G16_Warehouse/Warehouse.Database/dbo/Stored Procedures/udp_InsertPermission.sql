@@ -8,7 +8,11 @@ as
 begin
     set nocount on; 
 
-     -- Add necessary validations here.
+    if @Name is null or ltrim(rtrim(@Name)) = ''
+            raiserror('Role name cannot be empty.', 16, 1); 
+
+    if @PermissionKey is null or ltrim(rtrim(@PermissionKey)) = ''
+            raiserror('Role name cannot be empty.', 16, 1); 
     
     insert into Permissions(Name, PermissionKey, Description)
     values(@Name, @PermissionKey, @Description);
