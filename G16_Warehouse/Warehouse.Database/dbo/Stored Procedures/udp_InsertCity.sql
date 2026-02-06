@@ -1,7 +1,8 @@
 ﻿-- Cities
 
 create procedure udp_InsertCity
-    @Name varchar(20)
+    @Name varchar(20),
+    @RegionId int
 as
 begin
     set nocount on;
@@ -18,10 +19,13 @@ begin
         if @Name is null or ltrim(rtrim(@Name)) = ''
             raiserror('City name cannot be empty.', 16, 1);
 
+        if @RegionId is null or ltrim(rtrim(@Name)) = ''
+            raiserror('City name cannot be empty.', 16, 1);
+
         begin tran;
 
-        insert into Cities([Name])
-        values (ltrim(rtrim(@Name)));
+        insert into Cities(RegionId, [Name])
+        values (ltrim(rtrim(@RegionId)), ltrim(rtrim(@Name)));
 
         commit;
         return 0;
