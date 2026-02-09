@@ -6,7 +6,10 @@ namespace Warehouse.Test
     public class Tests
     {
         private SqlConnection? _connection;
-        private readonly string _connectionString = "server=BESODE-NOTE; database=Warehouse.Database; Integrated Security=true; TrustServerCertificate=true";
+
+        private readonly string _connectionString =
+            "server=BESODE-NOTE; database=Warehouse.Database; Integrated Security=true; TrustServerCertificate=true";
+
         [SetUp]
         public void Setup()
         {
@@ -17,24 +20,38 @@ namespace Warehouse.Test
         [TearDown]
         public void TearDown()
         {
-            if (_connection != null)
-            {
-                if (_connection.State == ConnectionState.Open)
-                    _connection.Close();
-
-                _connection.Dispose();
-            }
+            _connection?.Dispose();
         }
 
         [Test]
-        public void Test1()
+        public void GetAllRecords()
         {
-            if(_connection != null)
+            if (_connection != null)
             {
                 // Arrange
                 var repository = new Warehouse.Repository.CategoryRepository(_connection);
                 // Act
-                var categories = repository.Search(category => category.CategoryName == "Food").ToList();
+                var categories = repository.GetAll(category => category.CategoryName == "Food").ToList();
+                // Assert
+                Assert.IsNotNull(categories);
+                Assert.IsTrue(categories.Count > 0);
+            }
+        }
+
+        [Test]
+
+        public async Task SearchAsyncRecords()
+        {
+            if (_connection != null)
+            {
+                // Arrange
+                var repository = new Warehouse.Repository.CategoryRepository(_connection);
+                var categories = new List<Warehouse.DTO.CategoryDTO>();
+                // Act
+                await foreach (var c in repository.GetAllAsync(cn => cn.CategoryName == "Food"))
+                {
+                    categories.Add(c);
+                }
                 // Assert
                 Assert.IsNotNull(categories);
                 Assert.IsTrue(categories.Count > 0);

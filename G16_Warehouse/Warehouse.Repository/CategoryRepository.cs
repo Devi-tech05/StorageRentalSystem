@@ -18,7 +18,7 @@ public sealed class CategoryRepository
         throw new NotImplementedException();
     }
 
-    public IEnumerable<CategoryDTO> Search(Func<CategoryDTO, bool> predicate)
+    public IEnumerable<CategoryDTO> GetAll(Func<CategoryDTO, bool> predicate)
     {
         using var command = _connection.CreateCommand();
         command.CommandText = "select * from Categories";
@@ -41,11 +41,10 @@ public sealed class CategoryRepository
         }
     }
 
-    public async IAsyncEnumerable<CategoryDTO> SearchAsync(Func<CategoryDTO, bool> predicate)
+    public async IAsyncEnumerable<CategoryDTO> GetAllAsync(Func<CategoryDTO, bool> predicate)
     {
         await using var command = _connection.CreateCommand();
         command.CommandText = "select * from Categories";
-        await _connection.OpenAsync();
 
         await using var reader = await command.ExecuteReaderAsync();
         while (await reader.ReadAsync())
