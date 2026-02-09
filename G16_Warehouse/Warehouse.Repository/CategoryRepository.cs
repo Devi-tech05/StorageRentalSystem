@@ -1,4 +1,5 @@
-﻿using System.Data.Common;
+﻿using System.Data;
+using System.Data.Common;
 using Warehouse.DTO;
 
 namespace Warehouse.Repository;
@@ -76,6 +77,14 @@ public sealed class CategoryRepository
 
     public void Delete(object id)
     {
-        throw new NotImplementedException();
+        var command = _connection.CreateCommand();
+        command.CommandText = "delete from Categories where CategoryId = @Id";
+
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "@Id";
+        parameter.Value = id;
+
+        command.Parameters.Add(parameter);
+        command.ExecuteNonQuery();
     }
 }
