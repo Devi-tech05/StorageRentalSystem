@@ -21,7 +21,6 @@ public sealed class CategoryRepository
     {
         using var command = _connection.CreateCommand();
         command.CommandText = "select * from Categories";
-        _connection.Open();
 
         using var reader = command.ExecuteReader();
         while (reader.Read())

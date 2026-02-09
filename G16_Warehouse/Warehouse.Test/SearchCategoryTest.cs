@@ -6,8 +6,7 @@ namespace Warehouse.Test
     public class Tests
     {
         private SqlConnection? _connection;
-        private readonly string _connectionString = "Server=BESODE_NOTE;Database=Warehouse;User Id=sa;Password=your_password;";
-
+        private readonly string _connectionString = "server=BESODE-NOTE; database=Warehouse.Database; Integrated Security=true; TrustServerCertificate=true";
         [SetUp]
         public void Setup()
         {
