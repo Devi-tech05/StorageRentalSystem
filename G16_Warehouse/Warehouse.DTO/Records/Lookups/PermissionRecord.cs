@@ -1,18 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Warehouse.DTO.Records.Lookups;
 
-namespace Warehouse.DTO.Records.Lookups
+   public class PermissionDto
 {
-    public record PermissionRecord(
-     int PermissionId,
-     string Name,
-     short PermissionKey,
-     string? Description,
-     DateTime CreateDate,
-     DateTime? UpdateDate,
-     bool IsDeleted
- );
+    public int PermissionId { get; set; }
+    public string Name { get; set; } = null!;
+    public short PermissionKey { get; set; }
+    public string? Description { get; set; }
+    public DateTime CreateDate { get; set; }
+    public DateTime? UpdateDate { get; set; }
+    public bool IsDeleted { get; set; }
 }
