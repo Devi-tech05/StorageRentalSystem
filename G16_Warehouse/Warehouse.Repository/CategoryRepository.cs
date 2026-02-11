@@ -78,16 +78,6 @@ public sealed class CategoryRepository
         throw new NotImplementedException();
     }
 
-    public void Delete(object id)
-    {
-        var command = _connection.CreateCommand();
-        command.CommandText = "delete from Categories where CategoryId = @Id";
-
-        var parameter = command.CreateParameter();
-        parameter.ParameterName = "@Id";
-        parameter.Value = id;
-
-        command.Parameters.Add(parameter);
-        command.ExecuteNonQuery();
-    }
+    public void Delete(object id) => 
+        _connection.Execute("udp_DeleteCategory", new { id }, commandType: CommandType.StoredProcedure);
 }
