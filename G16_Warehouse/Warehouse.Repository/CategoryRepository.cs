@@ -5,6 +5,26 @@ using Warehouse.DTO.Main;
 
 namespace Warehouse.Repository;
 
+public abstract class BaseRepository<T> where T : class
+{
+    protected readonly DbConnection _connection;
+    private readonly string _entityName;
+    private readonly string _entityPluralName;
+
+    protected BaseRepository(DbConnection connection)
+    {
+        _connection = connection ?? throw new ArgumentNullException(nameof(connection));
+        _entityName = typeof(T).Name.Replace("Repository", string.Empty);
+        _entityPluralName = _entityName + "s";
+    }
+
+    public T? Get(object id)
+    {
+        var sql = $"SELECT * FROM {_entityPluralName} WHERE {_entityName}Id = @Id";
+        return _connection.QueryFirstOrDefault<T>(sql, new { CategoryId = id });
+    }
+}
+
 public sealed class CategoryRepository
 {
     private readonly DbConnection _connection;
@@ -16,7 +36,8 @@ public sealed class CategoryRepository
 
     public CategoryDto? Get(object id)
     {
-        throw new NotImplementedException();
+        const string sql = "SELECT * FROM Categories where CategoryId = @Id";
+        return _connection.QueryFirstOrDefault<CategoryDto>(sql, new { Id = id });
     }
 
     public IEnumerable<CategoryDto> GetAll(Func<CategoryDto, bool> predicate)
