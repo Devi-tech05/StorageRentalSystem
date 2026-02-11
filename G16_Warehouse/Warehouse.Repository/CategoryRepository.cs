@@ -22,10 +22,7 @@ public sealed class CategoryRepository
     public IEnumerable<CategoryDto> GetAll(Func<CategoryDto, bool> predicate)
     {
         const string sql = "SELECT * FROM Categories";
-
-        var categories = _connection.Query<CategoryDto>(sql);
-
-        return categories.Where(predicate);
+        return _connection.Query<CategoryDto>(sql).Where(predicate);
 
         /*using var command = _connection.CreateCommand();
         command.CommandText = "select * from Categories";
