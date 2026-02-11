@@ -1,4 +1,4 @@
-﻿namespace Warehouse.DTO.Records.Lookups;
+﻿namespace Warehouse.DTO.Records.Main;
 
 public class CityDto
 {
