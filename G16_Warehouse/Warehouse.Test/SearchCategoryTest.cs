@@ -33,7 +33,6 @@ namespace Warehouse.Test
                 // Act
                 var categories = repository.GetAll(category => category.CategoryName == "Food").ToList();
                 // Assert
-                Assert.IsNotNull(categories);
                 Assert.IsTrue(categories.Count > 0);
             }
         }
@@ -53,7 +52,6 @@ namespace Warehouse.Test
                     categories.Add(c);
                 }
                 // Assert
-                Assert.IsNotNull(categories);
                 Assert.IsTrue(categories.Count > 0);
             }
         }
