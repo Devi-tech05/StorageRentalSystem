@@ -1,6 +1,6 @@
 ﻿using System.Data;
 using System.Data.Common;
-using Warehouse.DTO;
+using Warehouse.DTO.Main;
 
 namespace Warehouse.Repository;
 
@@ -13,12 +13,12 @@ public sealed class CategoryRepository
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
     }
 
-    public CategoryDTO? Get(object id)
+    public CategoryDto? Get(object id)
     {
         throw new NotImplementedException();
     }
 
-    public IEnumerable<CategoryDTO> GetAll(Func<CategoryDTO, bool> predicate)
+    public IEnumerable<CategoryDto> GetAll(Func<CategoryDto, bool> predicate)
     {
         using var command = _connection.CreateCommand();
         command.CommandText = "select * from Categories";
@@ -26,7 +26,7 @@ public sealed class CategoryRepository
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            var category = new CategoryDTO
+            var category = new CategoryDto
             {
                 CategoryId = reader.GetInt32(reader.GetOrdinal("CategoryId")),
                 CategoryName = reader.GetString(reader.GetOrdinal("CategoryName")),
@@ -41,7 +41,7 @@ public sealed class CategoryRepository
         }
     }
 
-    public async IAsyncEnumerable<CategoryDTO> GetAllAsync(Func<CategoryDTO, bool> predicate)
+    public async IAsyncEnumerable<CategoryDto> GetAllAsync(Func<CategoryDto, bool> predicate)
     {
         await using var command = _connection.CreateCommand();
         command.CommandText = "select * from Categories";
@@ -49,7 +49,7 @@ public sealed class CategoryRepository
         await using var reader = await command.ExecuteReaderAsync();
         while (await reader.ReadAsync())
         {
-            var category = new CategoryDTO
+            var category = new CategoryDto
             {
                 CategoryId = reader.GetInt32(reader.GetOrdinal("CategoryId")),
                 CategoryName = reader.GetString(reader.GetOrdinal("CategoryName")),
@@ -64,12 +64,12 @@ public sealed class CategoryRepository
         }
     }
 
-    public int Insert(CategoryDTO category)
+    public int Insert(CategoryDto category)
     {
         throw new NotImplementedException();
     }
 
-    public void Update(CategoryDTO category)
+    public void Update(CategoryDto category)
     {
         throw new NotImplementedException();
     }

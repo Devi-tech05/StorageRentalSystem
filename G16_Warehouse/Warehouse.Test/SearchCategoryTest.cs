@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using System.Data;
+using Warehouse.DTO.Main;
 
 namespace Warehouse.Test
 {
@@ -45,7 +46,7 @@ namespace Warehouse.Test
             {
                 // Arrange
                 var repository = new Warehouse.Repository.CategoryRepository(_connection);
-                var categories = new List<Warehouse.DTO.CategoryDTO>();
+                var categories = new List<CategoryDto>();
                 // Act
                 await foreach (var c in repository.GetAllAsync(cn => cn.CategoryName == "Food"))
                 {
