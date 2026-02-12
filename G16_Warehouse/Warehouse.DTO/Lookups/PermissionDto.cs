@@ -1,4 +1,4 @@
-﻿namespace Warehouse.DTO.Records.Lookups;
+﻿namespace Warehouse.DTO.Lookups;
 
    public class PermissionDto
 {

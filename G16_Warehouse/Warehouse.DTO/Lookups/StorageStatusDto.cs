@@ -1,8 +1,8 @@
-﻿namespace Warehouse.DTO.Records.Lookups;
+﻿namespace Warehouse.DTO.Lookups;
 
-public class ContractStatusDto
+public class StorageStatusDto
 {
-    public byte ContractStatusId { get; set; }
+    public int StorageStatusId { get; set; }
     public string Name { get; set; } = null!;
     public DateTime CreateDate { get; set; }
     public DateTime? UpdateDate { get; set; }

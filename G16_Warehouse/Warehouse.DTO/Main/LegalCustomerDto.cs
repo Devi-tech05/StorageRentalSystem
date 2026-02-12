@@ -1,4 +1,4 @@
-﻿namespace Warehouse.DTO.Records.Main;
+﻿namespace Warehouse.DTO.Main;
 
 public class LegalCustomerDto
 {
