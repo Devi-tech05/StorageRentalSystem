@@ -1,4 +1,5 @@
 ﻿using System.Data.Common;
+using Humanizer;
 using Dapper;
 
 namespace Warehouse.Repository
@@ -13,7 +14,7 @@ namespace Warehouse.Repository
         {
             _connection = connection ?? throw new ArgumentNullException(nameof(connection));
             _entityName = typeof(T).Name.Replace("Repository", string.Empty);
-            _entityPluralName = _entityName + "s";
+            _entityPluralName = _entityName.Pluralize();
         }
 
         public T? Get(object id)
@@ -22,9 +23,11 @@ namespace Warehouse.Repository
             return _connection.QueryFirstOrDefault<T>(sql, new { CategoryId = id });
         }
 
-        public IEnumerable<T> Filter(object identity)
+        public IEnumerable<T>? FilterBy(string rowName, object value)
         {
-            throw new NotImplementedException("Filter method is not implemented. Please implement it in the derived class.");
+            var sql = $"SELECT * FROM {_entityPluralName} WHERE {rowName} = @Value";
+
+            return _connection.Query<T>(sql, new { Value = value });
         }
     }
 }
