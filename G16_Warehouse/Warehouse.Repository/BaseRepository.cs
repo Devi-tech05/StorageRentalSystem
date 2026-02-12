@@ -29,5 +29,11 @@ namespace Warehouse.Repository
 
             return _connection.Query<T>(sql, new { Value = value });
         }
+
+        public int Insert(T entity)
+        {
+            Console.WriteLine(typeof(T).GetProperties());
+            return 0;
+        }
     }
 }

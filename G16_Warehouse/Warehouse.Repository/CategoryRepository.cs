@@ -5,13 +5,10 @@ using Warehouse.DTO.Main;
 
 namespace Warehouse.Repository;
 
-public sealed class CategoryRepository
+public sealed class CategoryRepository : BaseRepository<CategoryDto>
 {
-    private readonly DbConnection _connection;
-
-    public CategoryRepository(DbConnection connection)
+    public CategoryRepository(DbConnection connection) : base(connection)
     {
-        _connection = connection ?? throw new ArgumentNullException(nameof(connection));
     }
 
     public CategoryDto? Get(object id)
@@ -45,12 +42,7 @@ public sealed class CategoryRepository
             }
         }
     }
-
-    public int Insert(CategoryDto category)
-    {
-        throw new NotImplementedException();
-    }
-
+ 
     public void Update(CategoryDto category)
     {
         throw new NotImplementedException();

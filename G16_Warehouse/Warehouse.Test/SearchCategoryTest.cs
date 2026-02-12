@@ -32,9 +32,9 @@ namespace Warehouse.Test
                 // Arrange
                 var repository = new Warehouse.Repository.CategoryRepository(_connection);
                 // Act
-                var categories = repository.GetAll(category => category.CategoryName == "Food").ToList();
+                var categories = repository.FilterBy("CategoryName", "Food");
                 // Assert
-                Assert.IsTrue(categories.Count > 0);
+                Assert.IsTrue(categories.Count() > 0);
             }
         }
 
