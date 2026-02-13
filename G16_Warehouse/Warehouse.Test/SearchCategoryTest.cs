@@ -24,22 +24,39 @@ namespace Warehouse.Test
             _connection?.Dispose();
         }
 
+        //[Test]
+        //public void InsertRecordOfProducts()
+        //{
+        //    if (_connection != null)
+        //    {
+        //        // Arrange
+        //        var repository = new Warehouse.Repository.ProductRepository(_connection);
+        //        var product = new ProductDto
+        //        {
+        //            CategoryId = 2,
+        //            Name = "Test2",
+        //            SKU = "98765298wqeqw470871623",
+        //            Description = "Tes123123t description"
+        //        };
+        //        // Act
+        //        var id = repository.Insert(product);
+        //        // Assert
+        //        Assert.IsTrue(id > 0);
+        //    }
+        //}
         [Test]
-        public void InsertRecordOfProducts()
+        public void InsertRecordOfRegions()
         {
             if (_connection != null)
             {
                 // Arrange
-                var repository = new Warehouse.Repository.ProductRepository(_connection);
-                var product = new ProductDto
+                var repository = new Warehouse.Repository.RegionRepository(_connection);
+                var region = new RegionDto
                 {
-                    CategoryId = 2,
-                    Name = "Test2",
-                    SKU = "98765298wqeqw470871623",
-                    Description = "Tes123123t description"
+                    Name = "TestRegion"
                 };
                 // Act
-                var id = repository.Insert(product);
+                var id = repository.Insert(region);
                 // Assert
                 Assert.IsTrue(id > 0);
             }

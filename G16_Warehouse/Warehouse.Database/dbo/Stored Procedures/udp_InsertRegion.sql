@@ -1,7 +1,8 @@
 ﻿-- Regions
 
 create procedure udp_InsertRegion
-    @Name varchar(20)
+    @Name varchar(20),
+    @RegionId int output
 as
 begin
     set nocount on;
@@ -22,6 +23,7 @@ begin
 
         insert into Regions([Name])
         values (ltrim(rtrim(@Name)));
+        set @RegionId = scope_identity();
 
         commit;
         return 0;
