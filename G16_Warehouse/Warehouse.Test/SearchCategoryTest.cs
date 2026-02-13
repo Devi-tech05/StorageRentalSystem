@@ -25,38 +25,21 @@ namespace Warehouse.Test
         }
 
         [Test]
-
-        public async Task SearchAsyncRecords()
+        public void InsertRecordOfProducts()
         {
             if (_connection != null)
             {
                 // Arrange
-                var repository = new Warehouse.Repository.CategoryRepository(_connection);
-                var categories = new List<CategoryDto>();
-                // Act
-                await foreach (var c in repository.GetAllAsync(cn => cn.CategoryName == "Food"))
+                var repository = new Warehouse.Repository.ProductRepository(_connection);
+                var product = new ProductDto
                 {
-                    categories.Add(c);
-                }
-                // Assert
-                Assert.IsTrue(categories.Count > 0);
-            }
-        }
-
-        [Test]
-        public void InsertRecord()
-        {
-            if (_connection != null)
-            {
-                // Arrange
-                var repository = new Warehouse.Repository.CategoryRepository(_connection);
-                var category = new CategoryDto
-                {
-                    CategoryName = "Test2",
-                    CreateDate = null
+                    CategoryId = 2,
+                    Name = "Test2",
+                    SKU = "98765298wqeqw470871623",
+                    Description = "Tes123123t description"
                 };
                 // Act
-                var id = repository.Insert(category);
+                var id = repository.Insert(product);
                 // Assert
                 Assert.IsTrue(id > 0);
             }

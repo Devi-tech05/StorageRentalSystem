@@ -18,19 +18,24 @@ namespace Warehouse.Repository
         }
         public virtual T? Get(object id)
         {
+            ArgumentException.ThrowIfNullOrEmpty(id?.ToString(), nameof(id));
+
             var sql = $"SELECT * FROM {_entityPluralName} WHERE {_entityName}Id = @Id";
             return _connection.QueryFirstOrDefault<T>(sql, new { CategoryId = id });
         }
 
         public virtual IEnumerable<T>? FilterBy(string rowName, object value)
         {
-            var sql = $"SELECT * FROM {_entityPluralName} WHERE {rowName} = @Value";
+            ArgumentException.ThrowIfNullOrEmpty(rowName, nameof(rowName));
 
+            var sql = $"SELECT * FROM {_entityPluralName} WHERE {rowName} = @Value";
             return _connection.Query<T>(sql, new { Value = value });
         }
 
         public virtual int Insert(T entity)
         {
+            if (entity == null) return -1;
+
             var procedure = $"udp_Insert{_entityName}";
             var properties = typeof(T).GetProperties();
             var parameters = new DynamicParameters();
@@ -47,7 +52,6 @@ namespace Warehouse.Repository
             }
 
             parameters.Add($"@{_entityName}Id", dbType: DbType.Int32, direction: ParameterDirection.Output);
-
             _connection.Execute(procedure, parameters, commandType: CommandType.StoredProcedure);
 
             return parameters.Get<int>($"@{_entityName}Id");

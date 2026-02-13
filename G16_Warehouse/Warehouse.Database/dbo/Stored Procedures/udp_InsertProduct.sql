@@ -4,7 +4,8 @@ create procedure udp_InsertProduct
     @CategoryId int,
     @Name varchar(100),
     @SKU char(20),
-    @Description varchar(max)
+    @Description varchar(max),
+    @ProductId int output
 as
 begin
     set nocount on;
@@ -29,6 +30,7 @@ begin
 
         insert into Products(CategoryId, [Name], SKU, [Description])
         values (@CategoryId, ltrim(rtrim(@Name)), @SKU, @Description);
+        set @ProductId = scope_identity();
 
         commit;
         return 0;
