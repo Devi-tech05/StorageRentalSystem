@@ -43,6 +43,22 @@ namespace Warehouse.Test
             }
         }
 
-
+        [Test]
+        public void InsertRecord()
+        {
+            if (_connection != null)
+            {
+                // Arrange
+                var repository = new Warehouse.Repository.CategoryRepository(_connection);
+                var category = new CategoryDto
+                {
+                    CategoryName = "Test",
+                };
+                // Act
+                var id = repository.Insert(category);
+                // Assert
+                Assert.IsTrue(id > 0);
+            }
+        }
     }
 }

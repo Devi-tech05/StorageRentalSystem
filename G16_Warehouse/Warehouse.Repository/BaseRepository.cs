@@ -16,20 +16,20 @@ namespace Warehouse.Repository
             _entityName = typeof(T).Name.Replace("Repository", string.Empty);
             _entityPluralName = Extension.MyRepoTools.GetTableName<T>();
         }
-        public T? Get(object id)
+        public virtual T? Get(object id)
         {
             var sql = $"SELECT * FROM {_entityPluralName} WHERE {_entityName}Id = @Id";
             return _connection.QueryFirstOrDefault<T>(sql, new { CategoryId = id });
         }
 
-        public IEnumerable<T>? FilterBy(string rowName, object value)
+        public virtual IEnumerable<T>? FilterBy(string rowName, object value)
         {
             var sql = $"SELECT * FROM {_entityPluralName} WHERE {rowName} = @Value";
 
             return _connection.Query<T>(sql, new { Value = value });
         }
 
-        public int Insert(T entity)
+        public virtual int Insert(T entity)
         {
             var procedure = $"udp_Insert{_entityName}";
             var properties = typeof(T).GetProperties();
@@ -37,7 +37,15 @@ namespace Warehouse.Repository
 
             foreach (var property in properties)
             {
-                parameters.Add($"@{property.Name}", property.GetValue(entity));
+                var val = property.GetValue(entity);
+
+                if (val != null && property.Name != $"{_entityName}Id")
+                {
+                    if (val is string s && string.IsNullOrWhiteSpace(s)) 
+                        continue;
+
+                    parameters.Add($"@{property.Name}", val);
+                }
             }
 
             parameters.Add($"{_entityName}Id", direction: ParameterDirection.Output);
@@ -45,5 +53,7 @@ namespace Warehouse.Repository
 
             return parameters.Get<int>($"{_entityName}Id");
         }
+        public virtual void Delete(object id) =>
+            _connection.Execute("udp_DeleteCategory", new { id }, commandType: CommandType.StoredProcedure);
     }
 }

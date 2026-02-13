@@ -1,7 +1,7 @@
 ﻿-- Categories
 
 create procedure udp_InsertCategory
-    @CategoryName varchar(20)
+    @CategoryName varchar(20),
     @CategoryID int output
 as
 begin

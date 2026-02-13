@@ -42,7 +42,4 @@ public sealed class CategoryRepository : BaseRepository<CategoryDto>
     {
         throw new NotImplementedException();
     }
-
-    public void Delete(object id) => 
-        _connection.Execute("udp_DeleteCategory", new { id }, commandType: CommandType.StoredProcedure);
 }
