@@ -13,7 +13,7 @@ namespace Warehouse.Repository
         protected BaseRepository(DbConnection connection)
         {
             _connection = connection ?? throw new ArgumentNullException(nameof(connection));
-            _entityName = typeof(T).Name.Replace("Repository", string.Empty);
+            _entityName = typeof(T).Name.Replace("Dto", string.Empty);
             _entityPluralName = Extension.MyRepoTools.GetTableName<T>();
         }
         public virtual T? Get(object id)
@@ -39,20 +39,22 @@ namespace Warehouse.Repository
             {
                 var val = property.GetValue(entity);
 
-                if (val != null && property.Name != $"{_entityName}Id")
-                {
-                    if (val is string s && string.IsNullOrWhiteSpace(s)) 
-                        continue;
+                if (val == null) continue;
+                if (property.Name == $"{_entityName}Id") continue;
 
-                    parameters.Add($"@{property.Name}", val);
-                }
+                if (val is string s && string.IsNullOrWhiteSpace(s)) continue;
+
+                parameters.Add($"@{property.Name}", val);
             }
 
-            parameters.Add($"{_entityName}Id", direction: ParameterDirection.Output);
+            parameters.Add($"@{_entityName}Id", dbType: DbType.Int32, direction: ParameterDirection.Output
+            );
+
             _connection.Execute(procedure, parameters, commandType: CommandType.StoredProcedure);
 
-            return parameters.Get<int>($"{_entityName}Id");
+            return parameters.Get<int>($"@{_entityName}Id");
         }
+
         public virtual void Delete(object id) =>
             _connection.Execute("udp_DeleteCategory", new { id }, commandType: CommandType.StoredProcedure);
     }

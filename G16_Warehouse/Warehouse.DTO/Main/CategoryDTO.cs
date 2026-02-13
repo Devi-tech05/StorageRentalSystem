@@ -4,7 +4,7 @@ public sealed class CategoryDto
 {
     public int CategoryId { get; set; }
     public string CategoryName { get; set; } = null!;
-    public DateTime CreateDate { get; set; }
+    public DateTime? CreateDate { get; set; } // nullable
     public DateTime? UpdateDate { get; set; }
-    public bool IsDeleted { get; set; }
+    public bool? IsDeleted { get; set; }
 }
