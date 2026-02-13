@@ -2,6 +2,7 @@
 
 create procedure udp_InsertCategory
     @CategoryName varchar(20)
+    @CategoryID int output
 as
 begin
     set nocount on;
@@ -18,6 +19,7 @@ begin
 
         insert into Categories(CategoryName)
         values (ltrim(rtrim(@CategoryName)));
+        set @CategoryID = scope_identity();
 
         commit;
         return 0;

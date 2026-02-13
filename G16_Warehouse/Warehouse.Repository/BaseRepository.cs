@@ -1,6 +1,6 @@
-﻿using System.Data.Common;
-using Humanizer;
-using Dapper;
+﻿using Dapper;
+using System.Data;
+using System.Data.Common;
 
 namespace Warehouse.Repository
 {
@@ -14,9 +14,8 @@ namespace Warehouse.Repository
         {
             _connection = connection ?? throw new ArgumentNullException(nameof(connection));
             _entityName = typeof(T).Name.Replace("Repository", string.Empty);
-            _entityPluralName = _entityName.Pluralize();
+            _entityPluralName = Extension.MyRepoTools.GetTableName<T>();
         }
-
         public T? Get(object id)
         {
             var sql = $"SELECT * FROM {_entityPluralName} WHERE {_entityName}Id = @Id";
@@ -32,8 +31,19 @@ namespace Warehouse.Repository
 
         public int Insert(T entity)
         {
-            Console.WriteLine(typeof(T).GetProperties());
-            return 0;
+            var procedure = $"udp_Insert{_entityName}";
+            var properties = typeof(T).GetProperties();
+            var parameters = new DynamicParameters();
+
+            foreach (var property in properties)
+            {
+                parameters.Add($"@{property.Name}", property.GetValue(entity));
+            }
+
+            parameters.Add($"{_entityName}Id", direction: ParameterDirection.Output);
+            _connection.Execute(procedure, parameters, commandType: CommandType.StoredProcedure);
+
+            return parameters.Get<int>($"{_entityName}Id");
         }
     }
 }

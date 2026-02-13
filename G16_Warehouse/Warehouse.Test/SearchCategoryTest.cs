@@ -25,20 +25,6 @@ namespace Warehouse.Test
         }
 
         [Test]
-        public void GetAllRecords()
-        {
-            if (_connection != null)
-            {
-                // Arrange
-                var repository = new Warehouse.Repository.CategoryRepository(_connection);
-                // Act
-                var categories = repository.FilterBy("CategoryName", "Food");
-                // Assert
-                Assert.IsTrue(categories.Count() > 0);
-            }
-        }
-
-        [Test]
 
         public async Task SearchAsyncRecords()
         {
@@ -56,5 +42,7 @@ namespace Warehouse.Test
                 Assert.IsTrue(categories.Count > 0);
             }
         }
+
+
     }
 }

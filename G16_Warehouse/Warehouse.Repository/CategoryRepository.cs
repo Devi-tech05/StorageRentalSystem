@@ -11,11 +11,6 @@ public sealed class CategoryRepository : BaseRepository<CategoryDto>
     {
     }
 
-    public CategoryDto? Get(object id)
-    {
-        throw new NotImplementedException();
-    }
-
     public IEnumerable<CategoryDto> GetAll(object indicator)
     {
        throw new NotImplementedException();
