@@ -52,7 +52,8 @@ namespace Warehouse.Test
                 var repository = new Warehouse.Repository.CategoryRepository(_connection);
                 var category = new CategoryDto
                 {
-                    CategoryName = "Test",
+                    CategoryName = "Test2",
+                    CreateDate = null
                 };
                 // Act
                 var id = repository.Insert(category);

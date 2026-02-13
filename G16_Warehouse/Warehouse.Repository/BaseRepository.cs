@@ -40,15 +40,13 @@ namespace Warehouse.Repository
                 var val = property.GetValue(entity);
 
                 if (val == null) continue;
-                if (property.Name == $"{_entityName}Id") continue;
 
                 if (val is string s && string.IsNullOrWhiteSpace(s)) continue;
 
                 parameters.Add($"@{property.Name}", val);
             }
 
-            parameters.Add($"@{_entityName}Id", dbType: DbType.Int32, direction: ParameterDirection.Output
-            );
+            parameters.Add($"@{_entityName}Id", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
             _connection.Execute(procedure, parameters, commandType: CommandType.StoredProcedure);
 
