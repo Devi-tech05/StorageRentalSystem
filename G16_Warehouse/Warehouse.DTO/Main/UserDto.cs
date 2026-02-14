@@ -2,10 +2,10 @@
 
 public sealed class UserDto
 {
-    public int EmployeeId { get; set; }
+    public int? EmployeeId { get; set; }
     public string Username { get; set; } = default!;
     public byte[] Password { get; set; } = default!;
-    public DateTime CreateDate { get; set; }
+    public DateTime? CreateDate { get; set; }
     public DateTime? UpdateDate { get; set; }
-    public bool IsDeleted { get; set; }
+    public bool? IsDeleted { get; set; }
 }

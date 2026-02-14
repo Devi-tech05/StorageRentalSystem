@@ -2,7 +2,7 @@
 
 public class LegalCustomerDto
 {
-    public int CustomerId { get; set; }
+    public int? CustomerId { get; set; }
     public required string Name { get; set; }
     public required string Address { get; set; }  
 }

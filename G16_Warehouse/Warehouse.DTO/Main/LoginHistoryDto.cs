@@ -2,7 +2,7 @@
 
 public class LoginHistoryDto
 {
-    public int LoginHistoryId { get; set; }
+    public int? LoginHistoryId { get; set; }
     public int UserId { get; set; }
-    public DateTime LoginAt { get; set; }
+    public DateTime? LoginAt { get; set; }
 }
