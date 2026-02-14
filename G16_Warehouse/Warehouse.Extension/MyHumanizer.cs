@@ -1,6 +1,6 @@
 ﻿namespace Warehouse.Extension
 {
-    public static class MyRepoTools
+    public static class MyHumanizer
     {
         private static readonly Dictionary<string, string> Exceptions = new(StringComparer.OrdinalIgnoreCase)
         {
