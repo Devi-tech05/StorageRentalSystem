@@ -3,13 +3,14 @@
 create procedure udp_InsertContract
     @CustomerId int,
     @EmployeeId int,
-    @ContractStatus tinyint
-as
+    @ContractStatus tinyint,
+    @ContractId int output
+    as
 begin
     set nocount on;
 
-    begin try
-        if @CustomerId is null or @CustomerId <= 0
+begin try
+if @CustomerId is null or @CustomerId <= 0
             raiserror('CustomerId must be a positive integer.', 16, 1);
 
         if @EmployeeId is null or @EmployeeId <= 0
@@ -27,16 +28,18 @@ begin
         if not exists (select 1 from ContractStatuses where ContractStatusId = @ContractStatus and IsDeleted = 0)
             raiserror('Contract status not found.', 16, 1);
 
-        begin tran;
+begin tran;
 
-        insert into Contracts(CustomerId, EmployeeId, ContractStatus)
-        values (@CustomerId, @EmployeeId, @ContractStatus);
+insert into Contracts(CustomerId, EmployeeId, ContractStatus)
+values (@CustomerId, @EmployeeId, @ContractStatus);
 
-        commit;
-        return 0;
-    end try
-    begin catch
-        if @@trancount > 0 rollback;
+set @ContractId = scope_identity();
+
+commit;
+return 0;
+end try
+begin catch
+if @@trancount > 0 rollback;
         throw;
-    end catch
+end catch
 end
