@@ -2,7 +2,8 @@
 
 -- Roles
 create procedure udp_InsertRole
-    @Name varchar(20)
+    @Name varchar(20),
+    @RoleId int output
 as
 begin
     set nocount on;
@@ -21,6 +22,7 @@ begin
 
         insert into Roles([Name])
         values (ltrim(rtrim(@Name)));
+        set @RoleId = scope_identity();
 
         commit;
         return 0;

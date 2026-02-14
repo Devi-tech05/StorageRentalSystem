@@ -7,7 +7,8 @@ create procedure udp_InsertStorage
     @Description nvarchar(max),
     @Capacity float,
     @Address nvarchar(250),
-    @Price money
+    @Price money,
+    @StorageId int output
 as
 begin
     set nocount on;
@@ -52,6 +53,7 @@ begin
 
         insert into Storages([Status], CityId, [Name], [Description], Capacity, [Address], Price)
         values (@Status, @CityId, ltrim(rtrim(@Name)), @Description, @Capacity, @Address, @Price);
+        set @StorageId = scope_identity();
 
         commit;
         return 0;

@@ -2,7 +2,8 @@
 
 create procedure udp_InsertLegalCustomer
     @Name nvarchar(30),
-    @Address varchar(100)
+    @Address varchar(100),
+    @LegalCustomerId int output
 as
 begin
     set nocount on;
@@ -23,6 +24,7 @@ begin
 
         insert into LegalCustomers ([Name], [Address])
         values (@Name, @Address);
+        set @LegalCustomerId = scope_identity();
 
         commit;
         return 0;

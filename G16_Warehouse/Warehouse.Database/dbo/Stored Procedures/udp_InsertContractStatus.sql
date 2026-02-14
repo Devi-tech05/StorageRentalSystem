@@ -1,7 +1,8 @@
 ﻿-- Contractstatuses
 
 create procedure udp_InsertContractStatus
-    @Name varchar(15)
+    @Name varchar(15),
+    @ContractStatusId int output
 as
 begin
     set nocount on;
@@ -21,6 +22,7 @@ begin
 
         insert into ContractStatuses([Name])
         values (ltrim(rtrim(@Name)));
+        set @ContractStatusId = scope_identity();
 
         commit;
         return 0;

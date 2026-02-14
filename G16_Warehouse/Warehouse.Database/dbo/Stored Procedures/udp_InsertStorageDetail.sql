@@ -3,7 +3,8 @@
 create procedure udp_InsertStorageDetail
     @ContractDetailId int,
     @ProductId int,
-    @Quantity int
+    @Quantity int,
+    @StorageDetailId int output
 as
 begin
     set nocount on;
@@ -28,6 +29,7 @@ begin
 
         insert into StorageDetails(ContractDetailId, ProductId, Quantity)
         values (@ContractDetailId, @ProductId, @Quantity);
+        set @StorageDetailId = scope_identity();
 
         commit;
         return 0;

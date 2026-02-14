@@ -3,7 +3,8 @@
 create procedure udp_InsertCustomer
     @CustomerType bit,
     @Phone char(12),
-    @Email varchar(50)
+    @Email varchar(50),
+    @CustomerId int output
 as
 begin
     set nocount on;
@@ -29,6 +30,7 @@ begin
 
         insert into Customers(CustomerType, Phone, Email)
         values (@CustomerType, @Phone, @Email);
+        set @CustomerId = scope_identity();
 
         commit;
         return 0;

@@ -1,7 +1,8 @@
 ﻿-- StorageStatuses
 
 create procedure udp_InsertStorageStatus
-    @Name varchar(15)
+    @Name varchar(15),
+    @StorageStatusId int output
 as
 begin
     set nocount on;
@@ -21,6 +22,7 @@ begin
 
         insert into StorageStatuses([Name])
         values (ltrim(rtrim(@Name)));
+        set @StorageStatusId = scope_identity();
 
         commit;
         return 0;

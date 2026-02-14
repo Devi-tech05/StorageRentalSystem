@@ -3,7 +3,8 @@
 create procedure udp_InsertPermission
     @Name           varchar(30),
     @PermissionKey  smallint,
-    @Description    varchar(max)
+    @Description    varchar(max),
+    @PermissionId   int output
 as
 begin
     set nocount on; 
@@ -16,6 +17,7 @@ begin
     
     insert into Permissions(Name, PermissionKey, Description)
     values(@Name, @PermissionKey, @Description);
+    set @PermissionId = scope_identity();
 
     return 0;
 end

@@ -5,7 +5,8 @@ create procedure udp_InsertEmployee
     @FirstName nvarchar(20),
     @LastName nvarchar(30),
     @Phone char(12),
-    @Email nvarchar(50)
+    @Email nvarchar(50),
+    @EmployeeId int output
 as
 begin
     set nocount on;
@@ -38,6 +39,7 @@ begin
 
         insert into Employees(PersonalId, FirstName, LastName, Phone, Email)
         values (@PersonalId, @FirstName, @LastName, @Phone, @Email);
+        set @EmployeeId = scope_identity();
 
         commit;
         return 0;

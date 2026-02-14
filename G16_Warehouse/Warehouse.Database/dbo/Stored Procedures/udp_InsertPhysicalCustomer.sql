@@ -4,7 +4,8 @@ create procedure udp_InsertPhysicalCustomer
 
     @FirstName varchar(20),
     @LastName varchar(20),
-    @PersonalId char(11)
+    @PersonalId char(11),
+    @CustomerId int output
 as
 begin
     set nocount on;
@@ -34,6 +35,7 @@ begin
 
         insert into PhysicalCustomers(FirstName, LastName, PersonalId)
         values (@FirstName, @LastName, @PersonalId);
+        set @CustomerId = scope_identity();
 
         commit;
         return 0;
