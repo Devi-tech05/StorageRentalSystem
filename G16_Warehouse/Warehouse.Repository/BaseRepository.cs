@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using System.Data.Common;
+using System.Linq.Expressions;
 using Dapper;
 using Warehouse.Extension;
 
@@ -27,14 +28,11 @@ public abstract class BaseRepository<T> where T : class
         return _connection.QueryFirstOrDefault<T>(sql, new { Id = id });
     }
 
-    // Todo: We need to use stored procedures for all operations to ensure consistency and security.
-    // Todo: Add expression-based filtering for more complex queries.
-    public IEnumerable<T> Load(string rowName, object value)
+    public IEnumerable<T> Load(Expression<Func<T, bool>> load)
     {
-        ArgumentException.ThrowIfNullOrEmpty(rowName, nameof(rowName));
-
-        var sql = $"SELECT * FROM {_entityPluralName} WHERE {rowName} = @Value";
-        return _connection.Query<T>(sql, new { Value = value });
+        var (whereQuery, parameters) = ExpressionBuilder.Build(load);
+        var sql = $"SELECT * FROM {_entityPluralName} WHERE {whereQuery}";
+        return _connection.Query<T>(sql, parameters);
     }
 
     public int Insert(T entity)

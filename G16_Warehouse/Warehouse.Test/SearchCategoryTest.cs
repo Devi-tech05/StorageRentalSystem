@@ -62,5 +62,20 @@ namespace Warehouse.Test
                 Assert.IsTrue(id > 0);
             }
         }
+
+        [Test]
+        public void LoadCategoriesByNameAndIsActive()
+        {
+            if (_connection != null)
+            {
+                // Arrange
+                var repository = new Warehouse.Repository.CategoryRepository(_connection);
+                // Act
+                var categories = repository.Load(c => c.CategoryName == "Food" && c.IsDeleted == false);
+                // Assert
+                Assert.IsNotNull(categories);
+                Assert.IsTrue(categories.Any());
+            }
+        }
     }
 }
