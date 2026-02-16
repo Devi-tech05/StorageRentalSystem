@@ -65,9 +65,9 @@ public abstract class BaseRepository<T> where T : class
 
         foreach (var property in properties)
         {
-            var val = property.GetValue(entity);
-            if (val == null || val is string s && string.IsNullOrWhiteSpace(s)) continue;
-            parameters.Add($"@{property.Name}", val);
+            if (Attribute.IsDefined(property, typeof(IgnoreForUpdateAttribute))) 
+                continue;
+            parameters.Add($"@{property.Name}", property.GetValue(entity));
         }
 
         _connection.Execute($"udp_Update{_entityName}", parameters, commandType: CommandType.StoredProcedure);

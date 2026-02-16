@@ -1,6 +1,4 @@
 ﻿namespace Warehouse.Extension;
 
 [AttributeUsage(AttributeTargets.Property)]
-public class IgnoreForInsertAttribute : Attribute
-{
-}
+public class IgnoreForInsertAttribute : Attribute { }
