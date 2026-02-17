@@ -26,18 +26,25 @@ public static class ExpressionBuilder
             ConstantExpression constantExpression =>
                 VisitConstantExpression(constantExpression.Value, dynamicParameters),
 
+            NewExpression newExpression =>
+                VisitConstantExpression(EvaluateExpression(newExpression), dynamicParameters),
+
+            MemberInitExpression memberInitExpression =>
+                VisitConstantExpression(EvaluateExpression(memberInitExpression), dynamicParameters),
+
             UnaryExpression unaryExpression
                 when unaryExpression.NodeType == ExpressionType.Convert =>
-                    VisitExpression(unaryExpression.Operand, dynamicParameters),
+                VisitExpression(unaryExpression.Operand, dynamicParameters),
 
             UnaryExpression unaryExpression
                 when unaryExpression.NodeType == ExpressionType.Not =>
-                    $"(NOT {VisitExpression(unaryExpression.Operand, dynamicParameters)})",
+                $"(NOT {VisitExpression(unaryExpression.Operand, dynamicParameters)})",
 
             _ => throw new NotSupportedException(
                 $"Unsupported expression type: {expressionNode.NodeType}")
         };
     }
+
 
     private static string VisitBinaryExpression(BinaryExpression binaryExpression, DynamicParameters dynamicParameters)
     {

@@ -71,10 +71,9 @@ namespace Warehouse.Test
                 // Arrange
                 var repository = new Warehouse.Repository.CategoryRepository(_connection);
                 // Act
-                var categories = repository.Load(c => c.CategoryName == "Food" && c.IsDeleted == false);
+                var categories = repository.Load(c => c.CategoryName == "Test1" || c.CreateDate > new DateTime(2026, 02, 13, 11, 12, 48));
                 // Assert
-                Assert.IsNotNull(categories);
-                Assert.IsTrue(categories.Any());
+                Assert.That(categories.Count(), Is.EqualTo(5));
             }
         }
     }
