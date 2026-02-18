@@ -142,5 +142,14 @@
     <Build Include="dbo\Stored Procedures\udp_DeleteContractDetail.sql" />
     <Build Include="dbo\Stored Procedures\udp_InsertStorageDetail.sql" />
     <Build Include="dbo\Stored Procedures\udp_DeleteStorageDetail.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetCategories.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetContractDetails.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetPhysicalCustomers.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetLegalCustomers.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetLoginHistories.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetContractStatuses.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetPermissions.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetStorageDetails.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetStorageStatuses.sql" />
   </ItemGroup>
 </Project>

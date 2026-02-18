@@ -24,8 +24,7 @@ public abstract class BaseRepository<T> where T : class
     {
         ArgumentException.ThrowIfNullOrEmpty(id.ToString(), nameof(id));
 
-        var sql = $"SELECT * FROM {_entityPluralName} WHERE {_entityName}Id = @Id";
-        return _connection.QueryFirstOrDefault<T>(sql, new { Id = id });
+        return _connection.QueryFirstOrDefault<T>($"udp_Get{_entityPluralName}", new { Id = id }, commandType: CommandType.StoredProcedure);
     }
 
     public IEnumerable<T> Load(Expression<Func<T, bool>> load)

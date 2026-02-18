@@ -1,9 +1,12 @@
 ﻿create procedure udp_GetUsers
+    @UserId int
 as
 begin
     set nocount on;
 
     select *
     from Users
-    where IsDeleted = 0;
+    where EmployeeId = @UserId
+       and IsDeleted = 0;
+   
 end

@@ -1,9 +1,12 @@
 ﻿create procedure udp_GetCustomers
+    @CustomerId int 
 as
 begin
     set nocount on;
 
     select *
     from Customers
-    where IsDeleted = 0;
+    where CustomerId = @CustomerId
+       and IsDeleted = 0;
+    
 end
