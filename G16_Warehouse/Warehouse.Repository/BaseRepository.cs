@@ -12,14 +12,12 @@ public abstract class BaseRepository<T> where T : class
     private readonly string _entityName;
     private readonly string _entityPluralName;
 
-    protected BaseRepository(DbConnection connection)
+    protected BaseRepository(DbConnection connection, string tableName)
     {
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
         _entityName = typeof(T).Name.Replace("Dto", string.Empty);
-        _entityPluralName = _entityName.ToPlural();
+        _entityPluralName = tableName;
     }
-
-    // Todo: We need to use stored procedures for all operations to ensure consistency and security.
     public T? Get(object id)
     {
         ArgumentException.ThrowIfNullOrEmpty(id.ToString(), nameof(id));
@@ -41,8 +39,6 @@ public abstract class BaseRepository<T> where T : class
 
         foreach (var property in properties)
         {
-            // Skip properties marked with IgnoreForInsertAttribute.
-            // We need to implement similar approach for Update method.
             if (Attribute.IsDefined(property, typeof(IgnoreForInsertAttribute))) 
                 continue;
             var val = property.GetValue(entity);
