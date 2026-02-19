@@ -5,7 +5,7 @@ namespace Warehouse.Repository;
 
 public class PhysicalCustomerRepository : BaseRepository<PhysicalCustomerDto>
 {
-    public PhysicalCustomerRepository(DbConnection connection) : base(connection, "PhysicalCustomers")
+    public PhysicalCustomerRepository(DbConnection connection) : base(connection)
     {
     }
 }

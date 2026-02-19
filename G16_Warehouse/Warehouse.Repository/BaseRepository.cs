@@ -3,6 +3,7 @@ using System.Data.Common;
 using System.Linq.Expressions;
 using Dapper;
 using Warehouse.Extension;
+using Warehouse.Extension.Attributes;
 
 namespace Warehouse.Repository;
 
@@ -10,25 +11,28 @@ public abstract class BaseRepository<T> where T : class
 {
     protected readonly DbConnection _connection;
     private readonly string _entityName;
-    private readonly string _entityPluralName;
+    private readonly string _tableName;
 
     protected BaseRepository(DbConnection connection, string tableName)
     {
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
         _entityName = typeof(T).Name.Replace("Dto", string.Empty);
-        _entityPluralName = tableName;
+
+        var tableAttr = typeof(T).GetCustomAttributes(typeof(DbTableAttribute), false);
+        ArgumentNullException.ThrowIfNull(tableAttr, $"The {typeof(T).Name} class must have a DbTableAttribute.");
+        _tableName = tableName;
     }
     public T? Get(object id)
     {
         ArgumentException.ThrowIfNullOrEmpty(id.ToString(), nameof(id));
 
-        return _connection.QueryFirstOrDefault<T>($"udp_Get{_entityPluralName}", new { Id = id }, commandType: CommandType.StoredProcedure);
+        return _connection.QueryFirstOrDefault<T>($"udp_Get{_tableName}", new { Id = id }, commandType: CommandType.StoredProcedure);
     }
 
     public IEnumerable<T> Load(Expression<Func<T, bool>> load)
     {
         var (whereQuery, parameters) = ExpressionBuilder.Build(load);
-        var sql = $"SELECT * FROM {_entityPluralName} WHERE {whereQuery}";
+        var sql = $"SELECT * FROM {_tableName} WHERE {whereQuery}";
         return _connection.Query<T>(sql, parameters);
     }
 

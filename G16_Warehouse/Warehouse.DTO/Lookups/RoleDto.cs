@@ -1,5 +1,8 @@
-﻿namespace Warehouse.DTO.Lookups;
+﻿using Warehouse.Extension.Attributes;
 
+namespace Warehouse.DTO.Lookups;
+
+[DbTable("Roles")]
 public class RoleDto
 {
     public int? RoleId { get; set; }

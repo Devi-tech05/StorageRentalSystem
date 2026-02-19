@@ -1,5 +1,8 @@
-﻿namespace Warehouse.DTO.Main;
+﻿using Warehouse.Extension.Attributes;
 
+namespace Warehouse.DTO.Main;
+
+[DbTable("Storages")]
 public sealed class StorageDto
 {
     public int? StorageId { get; set; }

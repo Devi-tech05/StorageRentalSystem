@@ -1,5 +1,8 @@
-﻿namespace Warehouse.DTO.Main;
+﻿using Warehouse.Extension.Attributes;
 
+namespace Warehouse.DTO.Main;
+
+[DbTable("LoginHistories")]
 public class LoginHistoryDto
 {
     public int? LoginHistoryId { get; set; }

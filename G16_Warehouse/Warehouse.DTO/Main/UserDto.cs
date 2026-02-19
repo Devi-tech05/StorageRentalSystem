@@ -1,5 +1,8 @@
-﻿namespace Warehouse.DTO.Main;
+﻿using Warehouse.Extension.Attributes;
 
+namespace Warehouse.DTO.Main;
+
+[DbTable("Users")]
 public sealed class UserDto
 {
     public int? EmployeeId { get; set; }

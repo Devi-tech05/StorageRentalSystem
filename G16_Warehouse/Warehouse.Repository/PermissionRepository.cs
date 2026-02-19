@@ -6,7 +6,7 @@ namespace Warehouse.Repository;
 
 public class PermissionRepository : BaseRepository<PermissionDto>
 {
-    public PermissionRepository(DbConnection connection) : base(connection, "Permissions")
+    public PermissionRepository(DbConnection connection) : base(connection)
     {
     }
 }

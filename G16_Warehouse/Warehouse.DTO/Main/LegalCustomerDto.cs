@@ -1,5 +1,8 @@
-﻿namespace Warehouse.DTO.Main;
+﻿using Warehouse.Extension.Attributes;
 
+namespace Warehouse.DTO.Main;
+
+[DbTable("LegalCustomers")]
 public class LegalCustomerDto
 {
     public int? CustomerId { get; set; }

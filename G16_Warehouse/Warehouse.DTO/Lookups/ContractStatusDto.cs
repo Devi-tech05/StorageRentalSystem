@@ -1,5 +1,8 @@
-﻿namespace Warehouse.DTO.Lookups;
+﻿using Warehouse.Extension.Attributes;
 
+namespace Warehouse.DTO.Lookups;
+
+[DbTable("ContractStatuses")]
 public class ContractStatusDto
 {
     public byte? ContractStatusId { get; set; }

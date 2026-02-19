@@ -5,7 +5,7 @@ namespace Warehouse.Repository;
 
 public class RegionRepository : BaseRepository<RegionDto>
 {
-    public RegionRepository(DbConnection connection) : base(connection, "Regions")
+    public RegionRepository(DbConnection connection) : base(connection)
     {
     }
 }

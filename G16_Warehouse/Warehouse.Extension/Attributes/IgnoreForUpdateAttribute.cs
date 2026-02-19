@@ -1,4 +1,4 @@
-﻿namespace Warehouse.Extension;
+﻿namespace Warehouse.Extension.Attributes;
 
 [AttributeUsage(AttributeTargets.Property)]
 public class IgnoreForUpdateAttribute : Attribute { }

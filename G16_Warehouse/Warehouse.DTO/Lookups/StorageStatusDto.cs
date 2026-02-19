@@ -1,5 +1,8 @@
-﻿namespace Warehouse.DTO.Lookups;
+﻿using Warehouse.Extension.Attributes;
 
+namespace Warehouse.DTO.Lookups;
+
+[DbTable("StorageStatuses")]
 public class StorageStatusDto
 {
     public int? StorageStatusId { get; set; }

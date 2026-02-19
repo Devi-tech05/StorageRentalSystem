@@ -1,7 +1,8 @@
-﻿using Warehouse.Extension;
+﻿using Warehouse.Extension.Attributes;
 
 namespace Warehouse.DTO.Main;
 
+[DbTable("Category")]
 public sealed class CategoryDto
 {
     [IgnoreForInsert]

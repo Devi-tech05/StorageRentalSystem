@@ -1,6 +1,9 @@
-﻿namespace Warehouse.DTO.Lookups;
+﻿using Warehouse.Extension.Attributes;
 
-   public class PermissionDto
+namespace Warehouse.DTO.Lookups;
+
+[DbTable("Permissions")]
+public class PermissionDto
 {
     public int? PermissionId { get; set; }
     public string Name { get; set; } = null!;

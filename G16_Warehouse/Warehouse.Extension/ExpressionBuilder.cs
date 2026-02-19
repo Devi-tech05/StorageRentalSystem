@@ -1,5 +1,6 @@
 ﻿using System.Linq.Expressions;
 using Dapper;
+using Warehouse.Extension.Attributes;
 
 namespace Warehouse.Extension;
 
@@ -44,7 +45,6 @@ public static class ExpressionBuilder
                 $"Unsupported expression type: {expressionNode.NodeType}")
         };
     }
-
 
     private static string VisitBinaryExpression(BinaryExpression binaryExpression, DynamicParameters dynamicParameters)
     {
@@ -94,10 +94,14 @@ public static class ExpressionBuilder
     {
         if (memberExpression.Expression is ParameterExpression) 
         {
-            return $"[{memberExpression.Member.Name}]";
+            var colAttr = memberExpression.Member
+                .GetCustomAttributes(typeof(DbColumnAttribute), inherit: true)
+                .FirstOrDefault() as DbColumnAttribute;
+
+            var colName = colAttr?.ColumnName ?? memberExpression.Member.Name;
+            return $"[{colName}]";
         }
 
-        // captured variable / static property / nested property
         var evaluatedValue = EvaluateExpression(memberExpression); //Program+<>c__DisplayClass0_0
         return VisitConstantExpression(evaluatedValue, dynamicParameters);
     }
