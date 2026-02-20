@@ -2,7 +2,7 @@
 
 namespace Warehouse.DTO.Main;
 
-[DbTable("City")]
+[DbTable("Cities")]
 public class CityDto
 {
     public int? CityId { get; set; }

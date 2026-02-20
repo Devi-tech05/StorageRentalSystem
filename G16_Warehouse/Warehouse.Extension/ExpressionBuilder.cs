@@ -1,52 +1,51 @@
 ﻿using System.Linq.Expressions;
-using Dapper;
 using Warehouse.Extension.Attributes;
 
 namespace Warehouse.Extension;
 
 public static class ExpressionBuilder
 {
-    public static (string whereQuery, DynamicParameters parameters) Build<T>(Expression<Func<T, bool>> expression)
+    public static (string whereQuery, Dictionary<string, object> parameters) Build<T>(Expression<Func<T, bool>> expression)
     {
-        var dynamicParameters = new DynamicParameters();
-        var whereClause = VisitExpression(expression.Body, dynamicParameters);
+        var parameters = new Dictionary<string, object>();
+        var whereClause = VisitExpression(expression.Body, parameters);
 
-        return (whereClause, dynamicParameters);
+        return (whereClause, parameters);
     }
 
-    private static string VisitExpression(Expression expressionNode, DynamicParameters dynamicParameters)
+    private static string VisitExpression(Expression expressionNode, Dictionary<string, object> parameters)
     {
         return expressionNode switch
         {
             BinaryExpression binaryExpression =>
-                VisitBinaryExpression(binaryExpression, dynamicParameters),
+                VisitBinaryExpression(binaryExpression, parameters),
 
             MemberExpression memberExpression =>
-                VisitMemberExpression(memberExpression, dynamicParameters),
+                VisitMemberExpression(memberExpression, parameters),
 
             ConstantExpression constantExpression =>
-                VisitConstantExpression(constantExpression.Value, dynamicParameters),
+                VisitConstantExpression(constantExpression.Value, parameters),
 
             NewExpression newExpression =>
-                VisitConstantExpression(EvaluateExpression(newExpression), dynamicParameters),
+                VisitConstantExpression(EvaluateExpression(newExpression), parameters),
 
             MemberInitExpression memberInitExpression =>
-                VisitConstantExpression(EvaluateExpression(memberInitExpression), dynamicParameters),
+                VisitConstantExpression(EvaluateExpression(memberInitExpression), parameters),
 
             UnaryExpression unaryExpression
                 when unaryExpression.NodeType == ExpressionType.Convert =>
-                VisitExpression(unaryExpression.Operand, dynamicParameters),
+                VisitExpression(unaryExpression.Operand, parameters),
 
             UnaryExpression unaryExpression
                 when unaryExpression.NodeType == ExpressionType.Not =>
-                $"(NOT {VisitExpression(unaryExpression.Operand, dynamicParameters)})",
+                $"(NOT {VisitExpression(unaryExpression.Operand, parameters)})",
 
             _ => throw new NotSupportedException(
                 $"Unsupported expression type: {expressionNode.NodeType}")
         };
     }
 
-    private static string VisitBinaryExpression(BinaryExpression binaryExpression, DynamicParameters dynamicParameters)
+    private static string VisitBinaryExpression(BinaryExpression binaryExpression, Dictionary<string, object> parameters)
     {
         if (binaryExpression.NodeType is ExpressionType.AndAlso /*&&*/ or ExpressionType.OrElse /*||*/)
         {
@@ -54,8 +53,8 @@ public static class ExpressionBuilder
                 ? "AND"
                 : "OR";
 
-            var leftSql = VisitExpression(binaryExpression.Left, dynamicParameters);
-            var rightSql = VisitExpression(binaryExpression.Right, dynamicParameters);
+            var leftSql = VisitExpression(binaryExpression.Left, parameters);
+            var rightSql = VisitExpression(binaryExpression.Right, parameters);
 
             return $"({leftSql} {sqlOperator} {rightSql})";
         }
@@ -63,13 +62,13 @@ public static class ExpressionBuilder
         if (IsNullConstant(binaryExpression.Right) &&
             binaryExpression.NodeType is ExpressionType.Equal or ExpressionType.NotEqual)
         {
-            var leftSql = VisitExpression(binaryExpression.Left, dynamicParameters);
+            var leftSql = VisitExpression(binaryExpression.Left, parameters);
 
             return $"{leftSql} {(binaryExpression.NodeType == ExpressionType.Equal ? "IS" : "IS NOT")} NULL";
         }
 
-        var leftSideSql = VisitExpression(binaryExpression.Left, dynamicParameters);
-        var rightSideSql = VisitExpression(binaryExpression.Right, dynamicParameters);
+        var leftSideSql = VisitExpression(binaryExpression.Left, parameters);
+        var rightSideSql = VisitExpression(binaryExpression.Right, parameters);
 
         var comparisonOperator = 
             binaryExpression.NodeType switch
@@ -90,7 +89,7 @@ public static class ExpressionBuilder
     private static bool IsNullConstant(Expression expression) =>
         expression is ConstantExpression constant && constant.Value is null;
 
-    private static string VisitMemberExpression(MemberExpression memberExpression, DynamicParameters dynamicParameters)
+    private static string VisitMemberExpression(MemberExpression memberExpression, Dictionary<string, object> parameters)
     {
         if (memberExpression.Expression is ParameterExpression) 
         {
@@ -103,15 +102,14 @@ public static class ExpressionBuilder
         }
 
         var evaluatedValue = EvaluateExpression(memberExpression); //Program+<>c__DisplayClass0_0
-        return VisitConstantExpression(evaluatedValue, dynamicParameters);
+        return VisitConstantExpression(evaluatedValue, parameters);
     }
 
-    private static string VisitConstantExpression(object? value, DynamicParameters dynamicParameters)
+    private static string VisitConstantExpression(object? value, Dictionary<string, object> parameters)
     {
-        var parameterName = "@p" + dynamicParameters.ParameterNames.Count();
-        dynamicParameters.Add(parameterName, value);
-
-        return parameterName;
+        var paramName = $"@p{parameters.Count}";
+        parameters[paramName] = value ?? DBNull.Value;
+        return paramName;
     }
 
     private static object? EvaluateExpression(Expression expression)

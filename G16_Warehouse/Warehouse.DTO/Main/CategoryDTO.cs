@@ -2,7 +2,7 @@
 
 namespace Warehouse.DTO.Main;
 
-[DbTable("Category")]
+[DbTable("Categories")]
 public sealed class CategoryDto
 {
     [IgnoreForInsert]

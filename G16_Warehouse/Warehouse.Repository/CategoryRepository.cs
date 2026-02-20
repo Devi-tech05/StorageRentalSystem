@@ -1,5 +1,6 @@
 ﻿using System.Data.Common;
 using Warehouse.DTO.Main;
+using Warehouse.Extension.Attributes;
 
 namespace Warehouse.Repository;
 

@@ -13,14 +13,14 @@ public abstract class BaseRepository<T> where T : class
     private readonly string _entityName;
     private readonly string _tableName;
 
-    protected BaseRepository(DbConnection connection, string tableName)
+    protected BaseRepository(DbConnection connection)
     {
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
         _entityName = typeof(T).Name.Replace("Dto", string.Empty);
 
-        var tableAttr = typeof(T).GetCustomAttributes(typeof(DbTableAttribute), false);
-        ArgumentNullException.ThrowIfNull(tableAttr, $"The {typeof(T).Name} class must have a DbTableAttribute.");
-        _tableName = tableName;
+        var attr = typeof(T).GetCustomAttributes(typeof(DbTableAttribute), inherit: true)
+            .FirstOrDefault() as DbTableAttribute;
+        _tableName = attr!.TableName;
     }
     public T? Get(object id)
     {
@@ -33,7 +33,9 @@ public abstract class BaseRepository<T> where T : class
     {
         var (whereQuery, parameters) = ExpressionBuilder.Build(load);
         var sql = $"SELECT * FROM {_tableName} WHERE {whereQuery}";
-        return _connection.Query<T>(sql, parameters);
+        var dynamicParameters = new DynamicParameters(parameters);
+
+        return _connection.Query<T>(sql, dynamicParameters);
     }
 
     public int Insert(T entity)
