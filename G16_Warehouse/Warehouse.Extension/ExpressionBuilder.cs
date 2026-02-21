@@ -5,8 +5,10 @@ namespace Warehouse.Extension;
 
 public static class ExpressionBuilder
 {
-    public static (string whereQuery, Dictionary<string, object> parameters) Build<T>(Expression<Func<T, bool>> expression)
+    public static (string whereQuery, Dictionary<string, object> parameters) Build<T>(this Expression<Func<T, bool>> expression)
     {
+        ArgumentNullException.ThrowIfNull(expression, nameof(expression));
+
         var parameters = new Dictionary<string, object>();
         var whereClause = VisitExpression(expression.Body, parameters);
 
@@ -105,7 +107,7 @@ public static class ExpressionBuilder
         return VisitConstantExpression(evaluatedValue, parameters);
     }
 
-    private static string VisitConstantExpression(object? value, Dictionary<string, object> parameters)
+    private static string VisitConstantExpression(object? value, IDictionary<string, object> parameters)
     {
         var paramName = $"@p{parameters.Count}";
         parameters[paramName] = value ?? DBNull.Value;

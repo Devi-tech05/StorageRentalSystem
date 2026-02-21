@@ -3,9 +3,19 @@ using Warehouse.DTO.Main;
 
 namespace Warehouse.Repository;
 
-public class UserRepository : BaseRepository<UserDto>
+public interface IUserRepository : IRepository<UserDto>
+{
+    bool IsLoginUnique(string login);
+}
+
+public class UserRepository : BaseRepository<UserDto>, IUserRepository
 {
     public UserRepository(DbConnection connection) : base(connection)
     {
+    }
+
+    public bool IsLoginUnique(string login)
+    {
+        throw new NotImplementedException();
     }
 }
