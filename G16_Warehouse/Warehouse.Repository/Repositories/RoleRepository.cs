@@ -2,7 +2,7 @@
 using Warehouse.DTO.Lookups;
 using Warehouse.DTO.Main;
 
-namespace Warehouse.Repository;
+namespace Warehouse.Repository.Repositories;
 
 public class RoleRepository : BaseRepository<RoleDto>
 {

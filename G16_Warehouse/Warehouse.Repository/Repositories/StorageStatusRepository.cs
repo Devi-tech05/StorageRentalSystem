@@ -1,7 +1,7 @@
 ﻿using System.Data.Common;
 using Warehouse.DTO.Main;
 
-namespace Warehouse.Repository;
+namespace Warehouse.Repository.Repositories;
 
 public class StorageStatusRepository : BaseRepository<StorageStatusDto>
 {

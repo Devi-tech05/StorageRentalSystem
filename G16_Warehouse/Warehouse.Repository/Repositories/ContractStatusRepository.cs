@@ -1,7 +1,7 @@
 ﻿using System.Data.Common;
 using Warehouse.DTO.Lookups;
 
-namespace Warehouse.Repository;
+namespace Warehouse.Repository.Repositories;
 
 public class ContractStatusRepository : BaseRepository<ContractStatusDto>
 {
