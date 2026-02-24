@@ -6,7 +6,7 @@ namespace Warehouse.Repository.Repositories;
 
 public class CityRepository : BaseRepository<CityDto>, ICityRepository
 {
-    public CityRepository(DbConnection connection) : base(connection)
+    public CityRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
     {
     }
 }

@@ -6,7 +6,7 @@ namespace Warehouse.Repository.Repositories;
 
 public sealed class CategoryRepository : BaseRepository<CategoryDto>, ICategoryRepository
 {
-    public CategoryRepository(DbConnection connection) : base(connection)
+    public CategoryRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
     {
     } 
 }

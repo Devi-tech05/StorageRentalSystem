@@ -6,7 +6,7 @@ namespace Warehouse.Repository.Repositories;
 
 public class LoginHistoryRepositopry : BaseRepository<LoginHistoryDto>, ILoginHistoryRepository
 {
-    public LoginHistoryRepositopry(DbConnection connection) : base(connection)
+    public LoginHistoryRepositopry(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
     {
     }
 }

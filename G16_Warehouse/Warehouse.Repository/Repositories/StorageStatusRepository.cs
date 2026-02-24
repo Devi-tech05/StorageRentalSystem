@@ -6,7 +6,7 @@ namespace Warehouse.Repository.Repositories;
 
 public class StorageStatusRepository : BaseRepository<StorageStatusDto>, IStorageStatusRepository
 {
-    public StorageStatusRepository(DbConnection connection) : base(connection)
+    public StorageStatusRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
     {
     }
 }

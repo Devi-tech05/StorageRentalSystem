@@ -6,7 +6,7 @@ namespace Warehouse.Repository.Repositories;
 
 public class ContractDetailRepository : BaseRepository<ContractDetailDto>, IContractDetailRepository
 {
-    public ContractDetailRepository(DbConnection connection) : base(connection)
+    public ContractDetailRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
     {
     }
 }

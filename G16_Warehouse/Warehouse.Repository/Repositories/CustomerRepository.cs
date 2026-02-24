@@ -6,7 +6,7 @@ namespace Warehouse.Repository.Repositories;
 
 public class CustomerRepository : BaseRepository<CustomerDto>, ICustomerRepository
 {
-    public CustomerRepository(DbConnection connection) : base(connection)
+    public CustomerRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
     {
     }
 }

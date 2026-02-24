@@ -7,7 +7,7 @@ namespace Warehouse.Repository.Repositories;
 
 public class RoleRepository : BaseRepository<RoleDto>, IRoleRepository
 {
-    public RoleRepository(DbConnection connection) : base(connection)
+    public RoleRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
     {
     }
 }

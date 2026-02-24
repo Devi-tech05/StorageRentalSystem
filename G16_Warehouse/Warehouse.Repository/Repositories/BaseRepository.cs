@@ -15,7 +15,7 @@ public abstract class BaseRepository<T> : IBaseRepository<T> where T : class
     private readonly string _entityName;
     private readonly string _tableName;
 
-    protected BaseRepository(DbConnection connection)
+    protected BaseRepository(DbConnection connection, DbTransaction transaction)
     {
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
         _entityName = typeof(T).Name.Replace("Dto", string.Empty);
