@@ -10,6 +10,7 @@ namespace Warehouse.Repository.UnitOfWork
     {
         private readonly DbConnection _connection;
         private readonly DbTransaction _transaction;
+        private bool _disposed;
 
         public ICategoryRepository Categories { get; }
         public ICityRepository Cities { get; }
@@ -42,24 +43,24 @@ namespace Warehouse.Repository.UnitOfWork
             // For this to work correctly, your BaseRepository should use the SAME connection
             // and also the SAME transaction when executing commands.
 
-            Categories = new CategoryRepository(_connection, transaction);
-            Cities = new CityRepository(_connection);
-            ContractDetails = new ContractDetailRepository(_connection);
-            Contracts = new ContractRepository(_connection);
-            ContractStatuses = new ContractStatusRepository(_connection);
-            Customers = new CustomerRepository(_connection);
-            Employees = new EmployeeRepository(_connection);
-            LegalCustomers = new LegalCustomerRepository(_connection);
-            LoginHistories = new LoginHistoryRepository(_connection);
-            Permissions = new PermissionRepository(_connection);
-            PhysicalCustomers = new PhysicalCustomerRepository(_connection);
-            Products = new ProductRepository(_connection);
-            Regions = new RegionRepository(_connection);
-            Roles = new RoleRepository(_connection);
-            StorageDetails = new StorageDetailRepository(_connection);
-            Storages = new StorageRepository(_connection);
-            StorageStatuses = new StorageStatusRepository(_connection);
-            Users = new UserRepository(_connection);
+            Categories = new CategoryRepository(_connection, _transaction);
+            Cities = new CityRepository(_connection, _transaction);
+            ContractDetails = new ContractDetailRepository(_connection, _transaction);
+            Contracts = new ContractRepository(_connection, _transaction);
+            ContractStatuses = new ContractStatusRepository(_connection, _transaction);
+            Customers = new CustomerRepository(_connection, _transaction);
+            Employees = new EmployeeRepository(_connection, _transaction);
+            LegalCustomers = new LegalCustomerRepository(_connection, _transaction);
+            LoginHistories = new LoginHistoryRepository(_connection, _transaction);
+            Permissions = new PermissionRepository(_connection, _transaction);
+            PhysicalCustomers = new PhysicalCustomerRepository(_connection, _transaction);
+            Products = new ProductRepository(_connection, _transaction);
+            Regions = new RegionRepository(_connection, _transaction);
+            Roles = new RoleRepository(_connection, _transaction);
+            StorageDetails = new StorageDetailRepository(_connection, _transaction);
+            Storages = new StorageRepository(_connection, _transaction);
+            StorageStatuses = new StorageStatusRepository(_connection, _transaction);
+            Users = new UserRepository(_connection, _transaction);
         }
 
         public Task SaveChangesAsync()
@@ -76,6 +77,9 @@ namespace Warehouse.Repository.UnitOfWork
 
         public void Dispose()
         {
+            if(_disposed) return;
+            _disposed = true;
+
             _transaction.Dispose();
             _connection.Dispose();
         }
