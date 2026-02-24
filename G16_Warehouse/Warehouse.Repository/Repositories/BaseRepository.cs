@@ -9,7 +9,7 @@ using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Repository.Repositories;
 
-public abstract class BaseRepository<T> : IBaseRepository<T> where T : class
+internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
 {
     private readonly DbConnection _connection;
     private readonly DbTransaction _transaction;
