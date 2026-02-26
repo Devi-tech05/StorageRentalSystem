@@ -4,9 +4,9 @@ using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Repository.Repositories;
 
-public class CityRepository : BaseRepository<CityDto>, ICityRepository
+internal class CityRepository : BaseRepository<CityDto>, ICityRepository
 {
-    public CityRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
+    public CityRepository(DbConnection connection, Func<DbTransaction?> transaction) : base(connection, transaction)
     {
     }
 }

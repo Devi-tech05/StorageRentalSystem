@@ -4,9 +4,9 @@ using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Repository.Repositories;
 
-public class LoginHistoryRepository : BaseRepository<LoginHistoryDto>, ILoginHistoryRepository
+internal class LoginHistoryRepository : BaseRepository<LoginHistoryDto>, ILoginHistoryRepository
 {
-    public LoginHistoryRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
+    public LoginHistoryRepository(DbConnection connection, Func<DbTransaction?> transaction) : base(connection, transaction)
     {
     }
 }

@@ -1,4 +1,5 @@
-﻿using Warehouse.Repository.Interfaces;
+﻿using System.Data.Common;
+using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Repository.UnitOfWork;
 
@@ -23,6 +24,9 @@ public interface IUnitOfWork : IDisposable
     IStorageStatusRepository StorageStatuses { get; }
     IUserRepository Users { get; }
 
+    DbTransaction? CurrentTransaction();
+    void BeginTransaction();
+    void CloseTransaction();
     Task SaveChangesAsync();
     Task RollbackAsync();
 }

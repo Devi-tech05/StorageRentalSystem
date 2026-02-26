@@ -4,9 +4,9 @@ using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Repository.Repositories;
 
-public class StorageStatusRepository : BaseRepository<StorageStatusDto>, IStorageStatusRepository
+internal class StorageStatusRepository : BaseRepository<StorageStatusDto>, IStorageStatusRepository
 {
-    public StorageStatusRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
+    public StorageStatusRepository(DbConnection connection, Func<DbTransaction?> transaction) : base(connection, transaction)
     {
     }
 }

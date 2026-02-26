@@ -4,9 +4,9 @@ using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Repository.Repositories;
 
-public class CustomerRepository : BaseRepository<CustomerDto>, ICustomerRepository
+internal class CustomerRepository : BaseRepository<CustomerDto>, ICustomerRepository
 {
-    public CustomerRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
+    public CustomerRepository(DbConnection connection, Func<DbTransaction?> transaction) : base(connection, transaction)
     {
     }
 }

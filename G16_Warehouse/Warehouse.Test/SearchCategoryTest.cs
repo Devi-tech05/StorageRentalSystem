@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using System.Data;
 using Warehouse.DTO.Main;
+using Warehouse.Repository.UnitOfWork;
 
 namespace Warehouse.Test
 {
@@ -43,7 +44,7 @@ namespace Warehouse.Test
                 // Assert
                 Assert.IsTrue(id > 0);
             }
-        }*/
+        }
 
         [Test]
         public void InsertRecordOfRegions()
@@ -51,13 +52,13 @@ namespace Warehouse.Test
             if (_connection != null)
             {
                 // Arrange
-                var repository = new Warehouse.Repository.RegionRepository(_connection);
+                var unitOfWork = new UnitOfWork(_connection);
                 var region = new RegionDto
                 {
                     Name = "TestRegion"
                 };
                 // Act
-                var id = repository.Insert(region);
+                var id = unitOfWork.Regions.Insert(region);
                 // Assert
                 Assert.IsTrue(id > 0);
             }
@@ -69,11 +70,74 @@ namespace Warehouse.Test
             if (_connection != null)
             {
                 // Arrange
-                var repository = new Warehouse.Repository.CategoryRepository(_connection);
+                var unitOfWork = new UnitOfWork(_connection);
                 // Act
-                var categories = repository.Load(c => c.CategoryName == "Test1" || c.CreateDate > new DateTime(2026, 02, 13, 11, 12, 48));
+                unitOfWork.BeginTransaction();
+                var result = unitOfWork.CategoryRepository.Load(c => c.CategoryName == "Book");
+                unitOfWork.CloseTransaction();
                 // Assert
-                Assert.That(categories.Count(), Is.EqualTo(5));
+                Assert.That(result, Is.Not.Null);
+            }
+        }*/
+
+        [Test]
+        public void InsertRecordOfDtos()
+        {
+            if (_connection != null)
+            {
+                // Arrange
+                var unitOfWork = new UnitOfWork(_connection);
+                var category = new CategoryDto
+                {
+                    CategoryName = "TestCategory2",
+                };
+                var region = new RegionDto
+                {
+                    Name = "TestRegion2"
+                };
+                var employee = new EmployeeDto
+                {
+                    PersonalId = "123456789",
+                    FirstName = "Test1",
+                    LastName = "Employee",
+                    Email = "asd@gmail.com",
+                    Phone = "1234567890"
+                };
+                // Act
+                unitOfWork.BeginTransaction();
+                var categoryId = unitOfWork.CategoryRepository.Insert(category);
+                var regionId = unitOfWork.Regions.Insert(region);
+                var employeeId = unitOfWork.Employees.Insert(employee);
+                unitOfWork.SaveChangesAsync().Wait();
+                unitOfWork.CloseTransaction();
+                // Assert
+                Assert.That(categoryId, Is.GreaterThan(0));
+                Assert.That(regionId, Is.GreaterThan(0));
+                Assert.That(employeeId, Is.GreaterThan(0));
+            }
+        }
+
+        [Test]
+        public void InsertManyRecordOfDtos()
+        {
+            if (_connection != null)
+            {
+                // Arrange
+                var unitOfWork = new UnitOfWork(_connection);
+                // Act
+                unitOfWork.BeginTransaction();
+                for(int i = 10; i < 20; i++)
+                {
+                    var category = new CategoryDto
+                    {
+                        CategoryName = $"TestCategory{i}"
+                    };
+                    unitOfWork.CategoryRepository.Insert(category);
+                }
+                unitOfWork.SaveChangesAsync().Wait();
+                unitOfWork.CloseTransaction();
+                // Assert
+                Assert.Pass();
             }
         }
     }

@@ -4,9 +4,9 @@ using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Repository.Repositories;
 
-public class ContractRepository : BaseRepository<ContractDto>, IContractRepository
+internal class ContractRepository : BaseRepository<ContractDto>, IContractRepository
 {
-    public ContractRepository(DbConnection connection, DbTransaction transaction) : base(connection, transaction)
+    public ContractRepository(DbConnection connection, Func<DbTransaction?> transaction) : base(connection, transaction)
     {
     }
 }

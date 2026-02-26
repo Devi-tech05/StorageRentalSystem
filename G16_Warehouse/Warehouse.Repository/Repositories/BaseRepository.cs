@@ -12,14 +12,13 @@ namespace Warehouse.Repository.Repositories;
 internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
 {
     private readonly DbConnection _connection;
-    private readonly DbTransaction _transaction;
     private readonly string _entityName;
     private readonly string _tableName;
 
-    protected BaseRepository(DbConnection connection, DbTransaction transaction)
+    protected BaseRepository(DbConnection connection, Func<DbTransaction?> transactionProvider)
     {
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
-        _transaction = transaction ?? throw new ArgumentNullException(nameof(transaction));
+        Transaction = RequireTransaction(transactionProvider);
         _entityName = typeof(T).Name.Replace("Dto", string.Empty);
 
         if (typeof(T)
@@ -29,6 +28,8 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
         _tableName = dbTableAttribute.TableName;
     }
 
+    protected DbTransaction? Transaction;
+
     public T? Get(object id)
     {
         ArgumentNullException.ThrowIfNull(id, nameof(id));
@@ -36,7 +37,7 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
         return _connection.QueryFirstOrDefault<T>(
             $"udp_Get{_tableName}",
             new { Id = id },
-            transaction: _transaction,
+            transaction: Transaction,
             commandType: CommandType.StoredProcedure);
     }
 
@@ -46,7 +47,7 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
         var sql = $"SELECT * FROM {_tableName} WHERE {whereQuery}";
         var dynamicParameters = new DynamicParameters(parameters);
 
-        return _connection.Query<T>(sql, dynamicParameters, transaction: _transaction);
+        return _connection.Query<T>(sql, dynamicParameters, transaction: Transaction);
     }
 
     public int Insert(T entity)
@@ -62,7 +63,7 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
         _connection.Execute(
             $"udp_Insert{_entityName}", 
             parameters, 
-            transaction: _transaction, 
+            transaction: Transaction, 
             commandType: CommandType.StoredProcedure);
 
         return parameters.Get<int>($"@{_entityName}Id");
@@ -78,7 +79,7 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
         _connection.Execute(
             $"udp_Update{_entityName}", 
             parameters,
-            transaction: _transaction,
+            transaction: Transaction,
             commandType: CommandType.StoredProcedure);
     }
 
@@ -86,7 +87,7 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
         _connection.Execute(
             $"udp_Delete{_entityName}", 
             new { id }, 
-            transaction: _transaction,
+            transaction: Transaction,
             commandType: CommandType.StoredProcedure);
 
     private static void AssignParameters<TAttribute>(T entity, PropertyInfo[] properties, DynamicParameters parameters) where TAttribute : Attribute
@@ -97,5 +98,12 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
                 continue;
             parameters.Add($"@{property.Name}", property.GetValue(entity));
         }
+    }
+    private DbTransaction RequireTransaction(Func<DbTransaction?> transactionProvider)
+    {
+        var transaction = transactionProvider();
+        if (transaction == null)
+            throw new InvalidOperationException("A transaction is required for this operation, but none was provided.");
+        return transaction;
     }
 }
