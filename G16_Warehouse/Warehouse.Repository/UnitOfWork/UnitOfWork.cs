@@ -83,7 +83,6 @@ public sealed class UnitOfWork(DbConnection connection) : IUnitOfWork
         if (_transaction != null)
         {
             _transaction.Dispose();
-            _transaction = null!;
         }
     }
 

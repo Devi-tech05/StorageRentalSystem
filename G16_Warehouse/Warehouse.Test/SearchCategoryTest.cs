@@ -126,7 +126,7 @@ namespace Warehouse.Test
                 var unitOfWork = new UnitOfWork(_connection);
                 // Act
                 unitOfWork.BeginTransaction();
-                for(int i = 10; i < 20; i++)
+                for(int i = 40; i < 50; i++)
                 {
                     var category = new CategoryDto
                     {

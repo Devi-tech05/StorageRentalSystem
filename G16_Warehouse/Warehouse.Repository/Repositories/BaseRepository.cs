@@ -99,6 +99,7 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
             parameters.Add($"@{property.Name}", property.GetValue(entity));
         }
     }
+
     private DbTransaction RequireTransaction(Func<DbTransaction?> transactionProvider)
     {
         var transaction = transactionProvider();
