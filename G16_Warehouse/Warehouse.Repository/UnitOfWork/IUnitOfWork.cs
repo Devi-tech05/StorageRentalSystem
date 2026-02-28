@@ -24,9 +24,7 @@ public interface IUnitOfWork : IDisposable
     IStorageStatusRepository StorageStatuses { get; }
     IUserRepository Users { get; }
 
-    DbTransaction? CurrentTransaction();
     void BeginTransaction();
-    void CloseTransaction();
-    Task SaveChangesAsync();
-    Task RollbackAsync();
+    void CommitTransaction();
+    void RollbackTransaction();
 }

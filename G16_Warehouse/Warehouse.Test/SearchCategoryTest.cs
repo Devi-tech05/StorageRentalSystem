@@ -83,38 +83,40 @@ namespace Warehouse.Test
         [Test]
         public void InsertRecordOfDtos()
         {
-            if (_connection != null)
+            if (_connection == null)
             {
-                // Arrange
-                var unitOfWork = new UnitOfWork(_connection);
-                var category = new CategoryDto
-                {
-                    CategoryName = "TestCategory2",
-                };
-                var region = new RegionDto
-                {
-                    Name = "TestRegion2"
-                };
-                var employee = new EmployeeDto
-                {
-                    PersonalId = "123456789",
-                    FirstName = "Test1",
-                    LastName = "Employee",
-                    Email = "asd@gmail.com",
-                    Phone = "1234567890"
-                };
-                // Act
-                unitOfWork.BeginTransaction();
-                var categoryId = unitOfWork.CategoryRepository.Insert(category);
-                var regionId = unitOfWork.Regions.Insert(region);
-                var employeeId = unitOfWork.Employees.Insert(employee);
-                unitOfWork.SaveChangesAsync().Wait();
-                unitOfWork.CloseTransaction();
-                // Assert
-                Assert.That(categoryId, Is.GreaterThan(0));
-                Assert.That(regionId, Is.GreaterThan(0));
-                Assert.That(employeeId, Is.GreaterThan(0));
+                Assert.Fail("Connection is null.");
             }
+
+            // Arrange
+            var unitOfWork = new UnitOfWork(_connection);
+            var category = new CategoryDto
+            {
+                CategoryName = "TestCategory2",
+            };
+            var region = new RegionDto
+            {
+                Name = "TestRegion2"
+            };
+            var employee = new EmployeeDto
+            {
+                PersonalId = "123456789",
+                FirstName = "Test1",
+                LastName = "Employee",
+                Email = "asd@gmail.com",
+                Phone = "1234567890"
+            };
+            // Act
+            unitOfWork.BeginTransaction();
+            var categoryId = unitOfWork.CategoryRepository.Insert(category);
+            var regionId = unitOfWork.Regions.Insert(region);
+            var employeeId = unitOfWork.Employees.Insert(employee);
+            unitOfWork.SaveChangesAsync().Wait();
+            unitOfWork.CloseTransaction();
+            // Assert
+            Assert.That(categoryId, Is.GreaterThan(0));
+            Assert.That(regionId, Is.GreaterThan(0));
+            Assert.That(employeeId, Is.GreaterThan(0));
         }
 
         [Test]
