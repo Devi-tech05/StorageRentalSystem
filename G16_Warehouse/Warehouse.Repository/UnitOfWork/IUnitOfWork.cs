@@ -6,23 +6,23 @@ namespace Warehouse.Repository.UnitOfWork;
 public interface IUnitOfWork : IDisposable
 {
     ICategoryRepository CategoryRepository { get; }
-    ICityRepository Cities { get; }
-    IContractDetailRepository ContractDetails { get; }
-    IContractRepository Contracts { get; }
-    IContractStatusRepository ContractStatuses { get; }
-    ICustomerRepository Customers { get; }
-    IEmployeeRepository Employees { get; }
-    ILegalCustomerRepository LegalCustomers { get; }
-    ILoginHistoryRepository LoginHistories { get; }
-    IPermissionRepository Permissions { get; }
-    IPhysicalCustomerRepository PhysicalCustomers { get; }
-    IProductRepository Products { get; }
-    IRegionRepository Regions { get; }
-    IRoleRepository Roles { get; }
-    IStorageDetailRepository StorageDetails { get; }
-    IStorageRepository Storages { get; }
-    IStorageStatusRepository StorageStatuses { get; }
-    IUserRepository Users { get; }
+    ICityRepository CityRepository { get; }
+    IContractDetailRepository ContractDetailRepository { get; }
+    IContractRepository ContractRepository { get; }
+    IContractStatusRepository ContractStatusRepository { get; }
+    ICustomerRepository CustomerRepository { get; }
+    IEmployeeRepository EmployeeRepository { get; }
+    ILegalCustomerRepository LegalCustomerRepository { get; }
+    ILoginHistoryRepository LoginHistoryRepository { get; }
+    IPermissionRepository PermissionRepository { get; }
+    IPhysicalCustomerRepository PhysicalCustomerRepository { get; }
+    IProductRepository ProductRepository { get; }
+    IRegionRepository RegionRepository { get; }
+    IRoleRepository RoleRepository { get; }
+    IStorageDetailRepository StorageDetailRepository { get; }
+    IStorageRepository StorageRepository { get; }
+    IStorageStatusRepository StorageStatusRepository { get; }
+    IUserRepository UserRepository { get; }
 
     void BeginTransaction();
     void CommitTransaction();

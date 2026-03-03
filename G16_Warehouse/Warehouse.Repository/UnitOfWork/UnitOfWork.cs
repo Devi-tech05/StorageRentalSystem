@@ -14,23 +14,23 @@ public sealed class UnitOfWork : IUnitOfWork
     #region Repository Fields
 
     private readonly Lazy<CategoryRepository> _categoryRepository;
-    private Lazy<CityRepository>? _cityRepository;
-    private Lazy<ContractRepository>? _contractRepository;
-    private Lazy<ContractDetailRepository>? _contractDetailRepository;
-    private Lazy<ContractStatusRepository>? _contractStatusRepository;
-    private Lazy<CustomerRepository>? _customerRepository;
-    private Lazy<EmployeeRepository>? _employeeRepository;
-    private Lazy<LegalCustomerRepository>? _legalCustomerRepository;
-    private Lazy<LoginHistoryRepository>? _loginHistoryRepository;
-    private Lazy<PermissionRepository>? _permissionRepository;
-    private Lazy<PhysicalCustomerRepository>? _physicalCustomerRepository;
-    private Lazy<ProductRepository>? _productRepository;
-    private Lazy<RegionRepository>? _regionRepository;
-    private Lazy<RoleRepository>? _roleRepository;
-    private Lazy<StorageDetailRepository>? _storageDetailRepository;
-    private Lazy<StorageRepository>? _storageRepository;
-    private Lazy<StorageStatusRepository>? _storageStatusRepository;
-    private Lazy<UserRepository>? _userRepository;
+    private readonly Lazy<CityRepository> _cityRepository;
+    private readonly Lazy<ContractRepository> _contractRepository;
+    private readonly Lazy<ContractDetailRepository> _contractDetailRepository;
+    private readonly Lazy<ContractStatusRepository> _contractStatusRepository;
+    private readonly Lazy<CustomerRepository> _customerRepository;
+    private readonly Lazy<EmployeeRepository> _employeeRepository;
+    private readonly Lazy<LegalCustomerRepository> _legalCustomerRepository;
+    private readonly Lazy<LoginHistoryRepository> _loginHistoryRepository;
+    private readonly Lazy<PermissionRepository> _permissionRepository;
+    private readonly Lazy<PhysicalCustomerRepository> _physicalCustomerRepository;
+    private readonly Lazy<ProductRepository> _productRepository;
+    private readonly Lazy<RegionRepository> _regionRepository;
+    private readonly Lazy<RoleRepository> _roleRepository;
+    private readonly Lazy<StorageDetailRepository> _storageDetailRepository;
+    private readonly Lazy<StorageRepository> _storageRepository;
+    private readonly Lazy<StorageStatusRepository> _storageStatusRepository;
+    private readonly Lazy<UserRepository> _userRepository;
 
     #endregion
 
@@ -38,46 +38,62 @@ public sealed class UnitOfWork : IUnitOfWork
     {
         _connection = connection ?? throw new ArgumentNullException(nameof(connection));
         _categoryRepository = new Lazy<CategoryRepository>(() => new CategoryRepository(_connection, GetCurrentTransaction));
+        _cityRepository = new Lazy<CityRepository>(() => new CityRepository(_connection, GetCurrentTransaction));
+        _contractRepository = new Lazy<ContractRepository>(() => new ContractRepository(_connection, GetCurrentTransaction));
+        _contractDetailRepository = new Lazy<ContractDetailRepository>(() => new ContractDetailRepository(_connection, GetCurrentTransaction));
+        _contractStatusRepository = new Lazy<ContractStatusRepository>(() => new ContractStatusRepository(_connection, GetCurrentTransaction));
+        _customerRepository = new Lazy<CustomerRepository>(() => new CustomerRepository(_connection, GetCurrentTransaction));
+        _employeeRepository = new Lazy<EmployeeRepository>(() => new EmployeeRepository(_connection, GetCurrentTransaction));
+        _legalCustomerRepository = new Lazy<LegalCustomerRepository>(() => new LegalCustomerRepository(_connection, GetCurrentTransaction));
+        _loginHistoryRepository = new Lazy<LoginHistoryRepository>(() => new LoginHistoryRepository(_connection, GetCurrentTransaction));
+        _permissionRepository = new Lazy<PermissionRepository>(() => new PermissionRepository(_connection, GetCurrentTransaction));
+        _physicalCustomerRepository = new Lazy<PhysicalCustomerRepository>(() => new PhysicalCustomerRepository(_connection, GetCurrentTransaction));
+        _productRepository = new Lazy<ProductRepository>(() => new ProductRepository(_connection, GetCurrentTransaction));
+        _regionRepository = new Lazy<RegionRepository>(() => new RegionRepository(_connection, GetCurrentTransaction));
+        _roleRepository = new Lazy<RoleRepository>(() => new RoleRepository(_connection, GetCurrentTransaction));
+        _storageDetailRepository = new Lazy<StorageDetailRepository>(() => new StorageDetailRepository(_connection, GetCurrentTransaction));
+        _storageRepository = new Lazy<StorageRepository>(() => new StorageRepository(_connection, GetCurrentTransaction));
+        _storageStatusRepository = new Lazy<StorageStatusRepository>(() => new StorageStatusRepository(_connection, GetCurrentTransaction));
+        _userRepository = new Lazy<UserRepository>(() => new UserRepository(_connection, GetCurrentTransaction));
     }
 
     #region Repository Properties
 
     public ICategoryRepository CategoryRepository => _categoryRepository.Value;
 
-    public ICityRepository Cities => (_cityRepository ??= new Lazy<CityRepository>(()
-            => new CityRepository(_connection, GetCurrentTransaction))).Value;
-    public IContractRepository Contracts => (_contractRepository ??= new Lazy<ContractRepository>(()
-            => new ContractRepository(_connection, GetCurrentTransaction))).Value;
-    public IContractDetailRepository ContractDetails => (_contractDetailRepository ??= new Lazy<ContractDetailRepository>(()
-            => new ContractDetailRepository(_connection, GetCurrentTransaction))).Value;
-    public IContractStatusRepository ContractStatuses => (_contractStatusRepository ??= new Lazy<ContractStatusRepository>(()
-            => new ContractStatusRepository(_connection, GetCurrentTransaction))).Value;
-    public ICustomerRepository Customers => (_customerRepository ??= new Lazy<CustomerRepository>(()
-            => new CustomerRepository(_connection, GetCurrentTransaction))).Value;
-    public IEmployeeRepository Employees => (_employeeRepository ??= new Lazy<EmployeeRepository>(()
-            => new EmployeeRepository(_connection, GetCurrentTransaction))).Value;
-    public ILegalCustomerRepository LegalCustomers => (_legalCustomerRepository ??= new Lazy<LegalCustomerRepository>(()
-            => new LegalCustomerRepository(_connection, GetCurrentTransaction))).Value;
-    public ILoginHistoryRepository LoginHistories => (_loginHistoryRepository ??= new Lazy<LoginHistoryRepository>(()
-            => new LoginHistoryRepository(_connection, GetCurrentTransaction))).Value;
-    public IPermissionRepository Permissions => (_permissionRepository ??= new Lazy<PermissionRepository>(()
-            => new PermissionRepository(_connection, GetCurrentTransaction))).Value;
-    public IPhysicalCustomerRepository PhysicalCustomers => (_physicalCustomerRepository ??= new Lazy<PhysicalCustomerRepository>(()
-            => new PhysicalCustomerRepository(_connection, GetCurrentTransaction))).Value;
-    public IProductRepository Products => (_productRepository ??= new Lazy<ProductRepository>(()
-            => new ProductRepository(_connection, GetCurrentTransaction))).Value;
-    public IRegionRepository Regions => (_regionRepository ??= new Lazy<RegionRepository>(()
-            => new RegionRepository(_connection, GetCurrentTransaction))).Value;
-    public IRoleRepository Roles => (_roleRepository ??= new Lazy<RoleRepository>(()
-            => new RoleRepository(_connection, GetCurrentTransaction))).Value;
-    public IStorageDetailRepository StorageDetails => (_storageDetailRepository ??= new Lazy<StorageDetailRepository>(()
-            => new StorageDetailRepository(_connection, GetCurrentTransaction))).Value;
-    public IStorageRepository Storages => (_storageRepository ??= new Lazy<StorageRepository>(()
-            => new StorageRepository(_connection, GetCurrentTransaction))).Value;
-    public IStorageStatusRepository StorageStatuses => (_storageStatusRepository ??= new Lazy<StorageStatusRepository>(()
-            => new StorageStatusRepository(_connection, GetCurrentTransaction))).Value;
-    public IUserRepository Users => (_userRepository ??= new Lazy<UserRepository>(()
-            => new UserRepository(_connection, GetCurrentTransaction))).Value;
+    public ICityRepository CityRepository => _cityRepository.Value;
+
+    public IContractRepository ContractRepository => _contractRepository.Value;
+
+    public IContractDetailRepository ContractDetailRepository => _contractDetailRepository.Value;
+
+    public IContractStatusRepository ContractStatusRepository => _contractStatusRepository.Value;
+
+    public ICustomerRepository CustomerRepository => _customerRepository.Value;
+
+    public IEmployeeRepository EmployeeRepository => _employeeRepository.Value;
+
+    public ILegalCustomerRepository LegalCustomerRepository => _legalCustomerRepository.Value;
+
+    public ILoginHistoryRepository LoginHistoryRepository => _loginHistoryRepository.Value;
+
+    public IPermissionRepository PermissionRepository => _permissionRepository.Value;
+
+    public IPhysicalCustomerRepository PhysicalCustomerRepository => _physicalCustomerRepository.Value;
+
+    public IProductRepository ProductRepository => _productRepository.Value;
+
+    public IRegionRepository RegionRepository => _regionRepository.Value;
+
+    public IRoleRepository RoleRepository => _roleRepository.Value;
+
+    public IStorageDetailRepository StorageDetailRepository => _storageDetailRepository.Value;
+
+    public IStorageRepository StorageRepository => _storageRepository.Value;
+
+    public IStorageStatusRepository StorageStatusRepository => _storageStatusRepository.Value;
+
+    public IUserRepository UserRepository => _userRepository.Value;
 
     #endregion
 
