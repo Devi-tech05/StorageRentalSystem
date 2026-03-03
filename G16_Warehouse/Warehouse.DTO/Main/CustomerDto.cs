@@ -9,9 +9,7 @@ public class CustomerDto
     public int? CustomerId { get; set; }
     public bool CustomerType { get; set; }
     public required string Phone { get; set; }
-    [IgnoreForInsert]
-    [IgnoreForUpdate]
-    public string? Email { get; set; }
+    public required string Email { get; set; }
     [IgnoreForInsert]
     [IgnoreForUpdate]
     public DateTime? CreateDate { get; set; }

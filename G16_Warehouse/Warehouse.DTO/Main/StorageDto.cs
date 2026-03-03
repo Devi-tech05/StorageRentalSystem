@@ -10,8 +10,6 @@ public sealed class StorageDto
     public int Status { get; set; }
     public int CityId { get; set; }
     public string Name { get; set; } = default!;
-    [IgnoreForInsert]
-    [IgnoreForUpdate]
     public string? Description { get; set; }
     public double Capacity { get; set; }
     public string Address { get; set; } = default!;
