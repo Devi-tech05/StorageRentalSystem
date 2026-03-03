@@ -2,7 +2,7 @@
 
 namespace Warehouse.DTO.Main;
 
-[DbTable("LoginHistories")]
+[DbTable("LoginHistory")]
 public class LoginHistoryDto
 {
     [IgnoreForInsert]

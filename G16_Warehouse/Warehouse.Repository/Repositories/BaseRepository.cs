@@ -46,7 +46,7 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
         var sql = $"SELECT * FROM {_tableName} WHERE {whereQuery}";
         var dynamicParameters = new DynamicParameters(parameters);
 
-        return _connection.Query<T>(sql, dynamicParameters, transaction: Transaction);
+        return _connection.Query<T>(sql, dynamicParameters, transaction: _transactionProvider());
     }
 
     public int Insert(T entity)
