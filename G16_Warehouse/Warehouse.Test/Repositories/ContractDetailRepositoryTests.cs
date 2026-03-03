@@ -29,68 +29,174 @@ public class ContractDetailRepositoryTests : RepositoryTestBase
     public void Get_WithExistingContractDetailId_ReturnsMatchingDetail()
     {
         // Arrange
-        // TODO: insert full chain + ContractDetail, capture contractDetailId
+        var (contractId, storageId) = CreateParentChain();
+        var dto = new ContractDetailDto
+        {
+            ContractId = contractId,
+            StorageId = storageId,
+            Price = 150.00m
+        };
+
+        var id = UnitOfWork.ContractDetailRepository.Insert(dto);
 
         // Act
-        // TODO: call UnitOfWork.ContractDetailRepository.Get(contractDetailId)
+        var result = UnitOfWork.ContractDetailRepository.Get(id);
 
         // Assert
-        // TODO: Assert.That(result, Is.Not.Null)
-        // TODO: Assert.That(result!.Price, Is.EqualTo(expected price))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result.ContractId, Is.EqualTo(contractId));
+        Assert.That(result.StorageId, Is.EqualTo(storageId));
+        Assert.That(result.Price, Is.EqualTo(150.00m));
     }
 
     [Test]
     public void Get_WithNonExistingContractDetailId_ReturnsNull()
     {
-        // Act
-        // TODO: call UnitOfWork.ContractDetailRepository.Get(int.MaxValue)
+        //Act
+        var result = UnitOfWork.ContractDetailRepository.Get(int.MaxValue);
 
-        // Assert
-        // TODO: Assert.That(result, Is.Null)
-        Assert.Ignore("TODO: implement");
+        //Assert
+        Assert.That(result, Is.Null);
     }
 
     [Test]
     public void Load_ByContractId_ReturnsAllDetailsForThatContract()
     {
         // Arrange
-        // TODO: insert full chain, then insert two ContractDetails for the same ContractId
+        var (contractId, firstStorageId) = CreateParentChain();
+        var secondStorageId = CreateStorage();
+
+        UnitOfWork.ContractDetailRepository.Insert(new ContractDetailDto { ContractId = contractId, StorageId = firstStorageId, Price = 100m });
+        UnitOfWork.ContractDetailRepository.Insert(new ContractDetailDto { ContractId = contractId, StorageId = secondStorageId, Price = 200m });
 
         // Act
-        // TODO: call Load(cd => cd.ContractId == contractId)
+        var result = UnitOfWork.ContractDetailRepository.Load(cd => cd.ContractId == contractId).ToList();
 
         // Assert
-        // TODO: Assert.That(result, Has.Count.EqualTo(2))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Has.Count.EqualTo(2));
+        Assert.That(result.All(cd => cd.ContractId == contractId), Is.True);
     }
 
     [Test]
-    public void Update_WithChangedPrice_PersistsNewPrice()
+    public void Load_ByContractIdAndStorageId_ReturnsOnlyExactMatch()
     {
         // Arrange
-        // TODO: insert full chain + ContractDetail, Get(id) to retrieve entity
+        var (contractId, firstStorageId) = CreateParentChain();
+        var secondStorageId = CreateStorage();
 
-        // Act
-        // TODO: change Price, call Update(dto)
+        var dto1 = new ContractDetailDto { 
+            ContractId = contractId, 
+            StorageId = firstStorageId,
+            Price = 100m 
+        };
+        var dto2 = new ContractDetailDto { 
+            ContractId = contractId, 
+            StorageId = secondStorageId, 
+            Price = 200m 
+        };
+
+        UnitOfWork.ContractDetailRepository.Insert(dto1);
+        UnitOfWork.ContractDetailRepository.Insert(dto2);
+
+        // Act — AND condition: same contract, but only one specific storage
+        var result = UnitOfWork.ContractDetailRepository
+            .Load(cd => cd.ContractId == contractId && cd.StorageId == firstStorageId)
+            .ToList();
 
         // Assert
-        // TODO: Get(id) and verify Price equals the new value
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Has.Count.EqualTo(1));
+        Assert.That(result[0].StorageId, Is.EqualTo(firstStorageId));
+    }
+
+    [Test]
+    public void Load_ByEitherOfTwoStorageIds_ReturnsBothMatchingDetails()
+    {
+        // Arrange
+        var (contractId, firstStorageId) = CreateParentChain();
+        var secondStorageId = CreateStorage();
+        var thirdStorageId = CreateStorage();
+
+        var dto1 = new ContractDetailDto { 
+            ContractId = contractId, 
+            StorageId = firstStorageId, 
+            Price = 100m 
+        };
+        var dto2 = new ContractDetailDto { 
+            ContractId = contractId, 
+            StorageId = secondStorageId, 
+            Price = 200m 
+        };
+        var dto3 = new ContractDetailDto { 
+            ContractId = contractId, 
+            StorageId = thirdStorageId, 
+            Price = 300m 
+        };
+
+        UnitOfWork.ContractDetailRepository.Insert(dto1);
+        UnitOfWork.ContractDetailRepository.Insert(dto2);
+        UnitOfWork.ContractDetailRepository.Insert(dto3);
+
+        // Act — OR condition: first OR second storage (third must be excluded)
+        var result = UnitOfWork.ContractDetailRepository
+            .Load(cd => cd.StorageId == firstStorageId || cd.StorageId == secondStorageId)
+            .ToList();
+
+        // Assert
+        Assert.That(result, Has.Count.EqualTo(2));
+        Assert.That(result.Any(cd => cd.StorageId == firstStorageId), Is.True);
+        Assert.That(result.Any(cd => cd.StorageId == secondStorageId), Is.True);
+    }
+
+    [Test]
+    public void Load_ByContractIdAndPriceRange_ReturnsOnlyDetailsWithinRange()
+    {
+        // Arrange
+        var (contractId, firstStorageId) = CreateParentChain();
+        var secondStorageId = CreateStorage();
+        var thirdStorageId = CreateStorage();
+
+        var dto1 = new ContractDetailDto { 
+            ContractId = contractId, 
+            StorageId = firstStorageId, 
+            Price = 50m 
+        };
+        var dto2 = new ContractDetailDto { 
+            ContractId = contractId, 
+            StorageId = secondStorageId, 
+            Price = 150m 
+        };
+        var dto3 = new ContractDetailDto { 
+            ContractId = contractId, 
+            StorageId = thirdStorageId, 
+            Price = 500m 
+        };
+
+        UnitOfWork.ContractDetailRepository.Insert(dto1);
+        UnitOfWork.ContractDetailRepository.Insert(dto2);
+        UnitOfWork.ContractDetailRepository.Insert(dto3);
+
+        var result = UnitOfWork.ContractDetailRepository
+            .Load(cd => cd.ContractId == contractId && cd.Price >= 100m && cd.Price <= 200m)
+            .ToList();
+
+        // Assert
+        Assert.That(result, Has.Count.EqualTo(1));
+        Assert.That(result[0].Price, Is.EqualTo(150m));
     }
 
     [Test]
     public void Delete_WithExistingContractDetailId_RemovesDetailFromDatabase()
     {
         // Arrange
-        // TODO: insert full chain + ContractDetail, capture id
+        var (contractId, storageId) = CreateParentChain();
+        var id = UnitOfWork.ContractDetailRepository.Insert(new ContractDetailDto { ContractId = contractId, StorageId = storageId, Price = 100m });
 
         // Act
-        // TODO: call Delete(id)
+        UnitOfWork.ContractDetailRepository.Delete(id);
 
         // Assert
-        // TODO: Get(id) and verify result is null
-        Assert.Ignore("TODO: implement");
+        var result = UnitOfWork.ContractDetailRepository.Get(id);
+        Assert.That(result, Is.Null);
     }
 
     private (int contractId, int storageId) CreateParentChain()
@@ -116,8 +222,8 @@ public class ContractDetailRepositoryTests : RepositoryTestBase
         var dto = new CustomerDto
         {
             CustomerType = false,
-            Phone = "599 111 111",
-            Email = "testcustomer@test.com"
+            Phone = UniquePhone(),
+            Email = UniqueEmail()
         };
         return UnitOfWork.CustomerRepository.Insert(dto);
     }
@@ -126,11 +232,11 @@ public class ContractDetailRepositoryTests : RepositoryTestBase
     {
         var dto = new EmployeeDto
         {
-            PersonalId = "00000000001",
+            PersonalId = UniqueId(11),
             FirstName = "Test",
             LastName = "Employee",
-            Phone = "555 111 111",
-            Email = "testemploy@test.com"
+            Phone = UniquePhone(),
+            Email = UniqueEmail()
         };
         return UnitOfWork.EmployeeRepository.Insert(dto);
     }
@@ -155,9 +261,9 @@ public class ContractDetailRepositoryTests : RepositoryTestBase
         {
             Status = statusId,
             CityId = cityId,
-            Name = "Test Storage",
+            Name = Unique(20),
             Capacity = 100.0,
-            Address = "123 Test St",
+            Address = Unique(30),
             Price = 50.00m
         };
         
@@ -166,14 +272,14 @@ public class ContractDetailRepositoryTests : RepositoryTestBase
 
     private int CreateStorageStatus()
     {
-        var dto = new StorageStatusDto { Name = "AVAILABLE" };
+        var dto = new StorageStatusDto { Name = Unique(6) };
 
         return UnitOfWork.StorageStatusRepository.Insert(dto);
     }
 
     private int CreateRegion()
     {
-        var dto = new RegionDto { Name = "Test Region" };
+        var dto = new RegionDto { Name = Unique(20) };
 
         return UnitOfWork.RegionRepository.Insert(dto);
     }
@@ -183,9 +289,22 @@ public class ContractDetailRepositoryTests : RepositoryTestBase
         var dto = new CityDto 
         { 
             RegionId = regionId, 
-            Name = "Test City" 
+            Name = Unique(20) 
         };
 
         return UnitOfWork.CityRepository.Insert(dto); 
     }
+
+    private static string Unique(int maxLength)
+    {
+        var raw = Guid.NewGuid().ToString("N");
+        return raw[..Math.Min(maxLength, raw.Length)];
+    }
+
+    private static string UniquePhone() => "5" + Guid.NewGuid().ToString("N")[..11];
+
+    private static string UniqueEmail() => $"t{Guid.NewGuid():N}"[..10] + "@t.com";
+
+    private static string UniqueId(int length) => Guid.NewGuid().ToString("N")[..length];
+
 }

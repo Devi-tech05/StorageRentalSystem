@@ -35,7 +35,7 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
 
         return _connection.QueryFirstOrDefault<T>(
             $"udp_Get{_tableName}",
-            new { Id = id },
+            new Dictionary<string, object>{{ $"{_entityName}Id", id }},
             transaction: _transactionProvider(),
             commandType: CommandType.StoredProcedure);
     }
@@ -84,8 +84,8 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
 
     public void Delete(object id) =>
         _connection.Execute(
-            $"udp_Delete{_entityName}", 
-            new { id }, 
+            $"udp_Delete{_entityName}",
+            new Dictionary<string, object> { { $"{_entityName}Id", id } },
             transaction: _transactionProvider(),
             commandType: CommandType.StoredProcedure);
 
