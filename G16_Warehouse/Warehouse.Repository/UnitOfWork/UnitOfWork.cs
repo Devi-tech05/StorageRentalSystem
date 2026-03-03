@@ -60,39 +60,22 @@ public sealed class UnitOfWork : IUnitOfWork
     #region Repository Properties
 
     public ICategoryRepository CategoryRepository => _categoryRepository.Value;
-
     public ICityRepository CityRepository => _cityRepository.Value;
-
     public IContractRepository ContractRepository => _contractRepository.Value;
-
     public IContractDetailRepository ContractDetailRepository => _contractDetailRepository.Value;
-
     public IContractStatusRepository ContractStatusRepository => _contractStatusRepository.Value;
-
     public ICustomerRepository CustomerRepository => _customerRepository.Value;
-
     public IEmployeeRepository EmployeeRepository => _employeeRepository.Value;
-
     public ILegalCustomerRepository LegalCustomerRepository => _legalCustomerRepository.Value;
-
     public ILoginHistoryRepository LoginHistoryRepository => _loginHistoryRepository.Value;
-
     public IPermissionRepository PermissionRepository => _permissionRepository.Value;
-
     public IPhysicalCustomerRepository PhysicalCustomerRepository => _physicalCustomerRepository.Value;
-
     public IProductRepository ProductRepository => _productRepository.Value;
-
     public IRegionRepository RegionRepository => _regionRepository.Value;
-
     public IRoleRepository RoleRepository => _roleRepository.Value;
-
     public IStorageDetailRepository StorageDetailRepository => _storageDetailRepository.Value;
-
     public IStorageRepository StorageRepository => _storageRepository.Value;
-
     public IStorageStatusRepository StorageStatusRepository => _storageStatusRepository.Value;
-
     public IUserRepository UserRepository => _userRepository.Value;
 
     #endregion

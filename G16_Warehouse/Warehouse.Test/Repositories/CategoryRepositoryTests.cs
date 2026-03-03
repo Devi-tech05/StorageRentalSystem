@@ -1,4 +1,5 @@
 using Warehouse.DTO.Main;
+using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Test.Repositories;
 
@@ -9,14 +10,34 @@ public class CategoryRepositoryTests : RepositoryTestBase
     public void Insert_WithValidCategory_ReturnsNewPositiveId()
     {
         // Arrange
-        // TODO: create a CategoryDto with a unique CategoryName
+        ICategoryRepository repository = UnitOfWork.CategoryRepository;
+        CategoryDto newCategory = new CategoryDto
+        {
+            CategoryName = "Test Category " + Guid.NewGuid()
+        };
 
         // Act
-        // TODO: call UnitOfWork.CategoryRepository.Insert(dto)
+        int id = repository.Insert(newCategory);
+        CategoryDto? insertedCategory = repository.Get(id);
 
         // Assert
-        // TODO: Assert.That(id, Is.GreaterThan(0))
-        Assert.Ignore("TODO: implement");
+        Assert.That(id, Is.GreaterThan(0), "Insert should return a positive id");
+        Assert.That(insertedCategory, Is.Not.Null, "Inserted category should be retrievable");
+        Assert.That(insertedCategory!.CategoryName, Is.EqualTo(newCategory.CategoryName), "Inserted category name should match");
+    }
+
+    [Test]
+    public void Insert_WithInvalidCategory_ReturnsNewPositiveId()
+    {
+        // Arrange
+        ICategoryRepository repository = UnitOfWork.CategoryRepository;
+        CategoryDto newCategory = new CategoryDto
+        {
+            CategoryName = null
+        };
+
+        // Act and Assert
+        Assert.Throws<ArgumentException>(() => repository.Insert(newCategory), "Inserting a category with null name should throw an exception");
     }
 
     [Test]
