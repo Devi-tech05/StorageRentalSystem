@@ -5,11 +5,11 @@ namespace Warehouse.Test
 {
     public abstract class RepositoryTestBase
     {
-        private readonly string _connectionString = "server=BESODE-NOTE; database=Warehouse.Database; Integrated Security=true; TrustServerCertificate=true";
+        private readonly string _connectionString = "server=BESODE-NOTE; database=WarehouseTest; Integrated Security=true; TrustServerCertificate=true";
         private SqlConnection _connection = null!;
         private UnitOfWork _unitOfWork = null!; 
 
-        protected UnitOfWork UnitOfWork => _unitOfWork; // since RepositoryTestBase children will use it, we need to make it protected
+        protected UnitOfWork UnitOfWork => _unitOfWork; 
 
         [SetUp]
         public void BaseSetup()
@@ -24,7 +24,7 @@ namespace Warehouse.Test
         [TearDown]
         public void BaseTearDown()
         {
-            _unitOfWork.RollbackTransaction();
+            _unitOfWork.CommitTransaction();
             _unitOfWork.Dispose();
             _connection.Dispose();
         }

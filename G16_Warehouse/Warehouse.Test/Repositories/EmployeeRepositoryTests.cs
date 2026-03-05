@@ -9,29 +9,41 @@ public class EmployeeRepositoryTests : RepositoryTestBase
     public void Insert_WithValidEmployee_ReturnsNewPositiveId()
     {
         // Arrange
-        // TODO: create an EmployeeDto with unique PersonalId (11 chars), FirstName, LastName, Phone, Email
+        var dto = new EmployeeDto
+        {
+            PersonalId = new string(
+                Guid.NewGuid()
+                    .ToString("N")
+                    .Where(char.IsDigit) 
+                    .Take(11)
+                    .ToArray()
+            ),
+            FirstName = "Test",
+            LastName = "Employee",
+            Phone = "1234567890",
+            Email = $"{Guid.NewGuid()}@test.com"
+        };
 
         // Act
-        // TODO: call UnitOfWork.EmployeeRepository.Insert(dto)
+        var id = UnitOfWork.EmployeeRepository.Insert(dto);
 
-        // Assert
-        // TODO: Assert.That(id, Is.GreaterThan(0))
-        Assert.Ignore("TODO: implement");
+        Assert.Multiple(() =>
+        {
+            // Assert
+            Assert.That(id, Is.GreaterThan(0));
+        });
     }
 
     [Test]
     public void Get_WithExistingEmployeeId_ReturnsMatchingEmployee()
     {
-        // Arrange
-        // TODO: insert an EmployeeDto, capture id
-
         // Act
-        // TODO: call UnitOfWork.EmployeeRepository.Get(id)
+        var expected = "00000000007";
+        var result = UnitOfWork.EmployeeRepository.Get(expected);
 
         // Assert
-        // TODO: Assert.That(result, Is.Not.Null)
-        // TODO: Assert.That(result!.PersonalId, Is.EqualTo(expected value))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result!.PersonalId, Is.EqualTo(expected));
     }
 
     [Test]
@@ -39,63 +51,85 @@ public class EmployeeRepositoryTests : RepositoryTestBase
     {
         // Act
         // TODO: call UnitOfWork.EmployeeRepository.Get(int.MaxValue)
+        var result = UnitOfWork.EmployeeRepository.Get(int.MaxValue);
 
         // Assert
         // TODO: Assert.That(result, Is.Null)
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Null);
     }
 
     [Test]
     public void Load_ByLastName_ReturnsOnlyMatchingEmployees()
     {
         // Arrange
-        // TODO: insert two employees with distinct last names
-
+        var insertedLastName = "LastName4";
+        
         // Act
-        // TODO: call Load(e => e.LastName == insertedLastName)
+        var result = UnitOfWork.EmployeeRepository.Load(e => 
+        e.LastName == insertedLastName && e.IsDeleted == false);
 
         // Assert
-        // TODO: Assert.That(result, Has.Count.EqualTo(1))
-        // TODO: Assert.That(result.First().LastName, Is.EqualTo(insertedLastName))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result.Count(), Is.EqualTo(1));
+        Assert.That(result.First().LastName, Is.EqualTo(insertedLastName));
     }
 
     [Test]
     public void Load_WithPredicateThatMatchesNothing_ReturnsEmptyCollection()
     {
+        // Arrange
+        var expectedEmail = "__nonexistent__@test.com";
+     
         // Act
-        // TODO: call Load(e => e.Email == "__nonexistent__@test.com")
+        var result = UnitOfWork.EmployeeRepository.Load(e => e.Email == expectedEmail);
 
         // Assert
-        // TODO: Assert.That(result, Is.Empty)
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Empty);
     }
 
     [Test]
     public void Update_WithChangedEmail_PersistsNewEmail()
     {
         // Arrange
-        // TODO: insert an employee, Get(id) to retrieve entity
+        var newEmail = $"{new string(
+            Guid.NewGuid()
+                .ToString("N")
+                .Where(char.IsDigit)
+                .Take(11)
+                .ToArray()
+        )}Updated@test.com";
+        var newDto = new EmployeeDto
+        {
+            EmployeeId = 8,
+            PersonalId = new string(
+                Guid.NewGuid()
+                    .ToString("N")
+                    .Where(char.IsDigit) 
+                    .Take(11)
+                    .ToArray()
+            ),
+            FirstName = "Test",
+            LastName = "Employee",
+            Phone = "1234567890",
+            Email = newEmail
+        };
 
         // Act
-        // TODO: change Email, call Update(dto)
+        UnitOfWork.EmployeeRepository.Update(newDto);
+        var updatedEmployee = UnitOfWork.EmployeeRepository.Get(8);
 
         // Assert
-        // TODO: Get(id) and verify Email equals the new value
-        Assert.Ignore("TODO: implement");
+        Assert.That(updatedEmployee, Is.Not.Null);
+        Assert.That(updatedEmployee!.Email, Is.EqualTo(newEmail));
     }
 
     [Test]
     public void Delete_WithExistingEmployeeId_RemovesEmployeeFromDatabase()
     {
-        // Arrange
-        // TODO: insert an employee, capture id
-
         // Act
-        // TODO: call Delete(id)
+        UnitOfWork.EmployeeRepository.Delete(9);
+        var result = UnitOfWork.EmployeeRepository.Get(9);
 
         // Assert
-        // TODO: Get(id) and verify result is null
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Null);
     }
 }
