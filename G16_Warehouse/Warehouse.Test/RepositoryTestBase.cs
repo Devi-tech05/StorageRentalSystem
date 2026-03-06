@@ -28,7 +28,5 @@ namespace Warehouse.Test
             _unitOfWork.Dispose();
             _connection.Dispose();
         }
-
-
     }
 }
