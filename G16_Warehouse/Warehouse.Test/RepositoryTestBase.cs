@@ -5,7 +5,7 @@ namespace Warehouse.Test
 {
     public abstract class RepositoryTestBase
     {
-        private readonly string _connectionString = "server=BESODE-NOTE; database=Warehouse.Database; Integrated Security=true; TrustServerCertificate=true";
+        private readonly string _connectionString = "server=localhost; database=Warehouse; Integrated Security=true; TrustServerCertificate=true";
         private SqlConnection _connection = null!;
         private UnitOfWork _unitOfWork = null!; 
 
@@ -24,11 +24,9 @@ namespace Warehouse.Test
         [TearDown]
         public void BaseTearDown()
         {
-            _unitOfWork.RollbackTransaction();
+            _unitOfWork.CommitTransaction();
             _unitOfWork.Dispose();
             _connection.Dispose();
         }
-
-
     }
 }
