@@ -51,14 +51,11 @@ public class StorageDetailRepositoryTests : RepositoryTestBase
     public void Load_ByContractDetailId_ReturnsAllItemsInThatContractDetail()
     {
         // Arrange
-        // TODO: insert full chain, then insert two StorageDetails for the same ContractDetailId
 
         // Act
-        // TODO: call Load(sd => sd.ContractDetailId == contractDetailId)
         var result = UnitOfWork.StorageDetailRepository.Load(sd => sd.Quantity > 9 && sd.ContractDetailId == 5);
 
         // Assert
-        // TODO: Assert.That(result, Has.Count.EqualTo(2))
         Assert.That(result.Count(), Is.EqualTo(1));
     }
 
@@ -66,7 +63,6 @@ public class StorageDetailRepositoryTests : RepositoryTestBase
     public void Update_WithChangedQuantity_PersistsNewQuantity()
     {
         // Arrange
-        // TODO: insert full chain + StorageDetail, Get(id) to retrieve entity
         var storageDetail = UnitOfWork.StorageDetailRepository.Get(1);
         var newDto = new StorageDetailDto
         {
@@ -77,12 +73,10 @@ public class StorageDetailRepositoryTests : RepositoryTestBase
         };
 
         // Act
-        // TODO: change Quantity, call Update(dto)
         UnitOfWork.StorageDetailRepository.Update(newDto);
         var updatedStorageDetail = UnitOfWork.StorageDetailRepository.Get(newDto.StorageDetailId!);
 
         // Assert
-        // TODO: Get(id) and verify Quantity equals the new value
         Assert.That(storageDetail, Is.Not.Null);
         Assert.That(storageDetail!.Quantity, Is.Not.EqualTo(updatedStorageDetail!.Quantity));
     }
