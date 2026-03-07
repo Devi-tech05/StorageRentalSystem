@@ -9,43 +9,49 @@ public class RegionRepositoryTests : RepositoryTestBase
     public void Insert_WithValidRegion_ReturnsNewPositiveId()
     {
         // Arrange
-        // TODO: create a RegionDto with a unique Name
+        var regionRepository = UnitOfWork.RegionRepository;
+        var region = new RegionDto
+        {
+            Name = "TestRegion"
+        };
 
         // Act
-        // TODO: call UnitOfWork.RegionRepository.Insert(dto)
+        var id = regionRepository.Insert(region);
+        var insertedRegion = regionRepository.Get(id);
 
         // Assert
-        // TODO: Assert.That(id, Is.GreaterThan(0))
-        Assert.Ignore("TODO: implement");
+        Assert.That(id, Is.GreaterThan(0), "Insert should return a positive id");
+        Assert.That(insertedRegion, Is.Not.Null, "Inserted region should be retrievable");
+        Assert.That(insertedRegion!.Name, Is.EqualTo(region.Name), "Inserted region should have the same name");
     }
 
     [Test]
-    public void Get_WithExistingRegionId_ReturnsMatchingRegion()
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    public void Get_WithExistingRegionId_ReturnsMatchingRegion(int id)
     {
         // Arrange
-        // TODO: insert a RegionDto, capture id
+        var regionRepository = UnitOfWork.RegionRepository;
 
         // Act
-        // TODO: call UnitOfWork.RegionRepository.Get(id)
+        var region = regionRepository.Get(id);
 
         // Assert
-        // TODO: Assert.That(result, Is.Not.Null)
-        // TODO: Assert.That(result!.Name, Is.EqualTo(expected name))
-        Assert.Ignore("TODO: implement");
+        Assert.That(region, Is.Not.Null, $"Region with id {id} should exist");
     }
-
+    
     [Test]
     public void Get_WithNonExistingRegionId_ReturnsNull()
     {
         // Arrange
-        // TODO: use int.MaxValue as id
+        var regionRepository = UnitOfWork.RegionRepository;
 
         // Act
-        // TODO: call UnitOfWork.RegionRepository.Get(int.MaxValue)
+        var region = regionRepository.Get(-1);
 
         // Assert
-        // TODO: Assert.That(result, Is.Null)
-        Assert.Ignore("TODO: implement");
+        Assert.That(region, Is.Null, "Region with non-existing id should be null");
     }
 
     [Test]
