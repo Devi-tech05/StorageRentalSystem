@@ -1,4 +1,6 @@
+using Warehouse.DTO.Lookups;
 using Warehouse.DTO.Main;
+using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Test.Repositories;
 
@@ -9,48 +11,41 @@ public class StorageDetailRepositoryTests : RepositoryTestBase
     public void Insert_WithValidStorageDetail_ReturnsNewPositiveId()
     {
         // Arrange
-        // TODO: build the full chain:
-        //   1. Insert Customer → CustomerId
-        //   2. Insert Employee → EmployeeId
-        //   3. Insert Contract → ContractId
-        //   4. Insert StorageStatus + Region + City + Storage → StorageId
-        //   5. Insert ContractDetail(ContractId, StorageId) → ContractDetailId
-        //   6. Insert Category + Product → ProductId
-        // TODO: create a StorageDetailDto with ContractDetailId, ProductId, Quantity >= 0
+        var dto = new StorageDetailDto
+        {
+            ContractDetailId = 5,
+            ProductId = 2,
+            Quantity = 100
+        };
+
+        IStorageDetailRepository repository = UnitOfWork.StorageDetailRepository;
 
         // Act
-        // TODO: call UnitOfWork.StorageDetailRepository.Insert(dto)
+        int id = repository.Insert(dto);
+        StorageDetailDto insertedStorageDetail = repository.Get(id);
 
         // Assert
-        // TODO: Assert.That(id, Is.GreaterThan(0))
-        Assert.Ignore("TODO: implement");
+        Assert.That(id, Is.GreaterThan(0));
+        Assert.That(insertedStorageDetail, Is.Not.Null);
+        Assert.That(insertedStorageDetail.Quantity, Is.EqualTo(dto.Quantity));
     }
 
     [Test]
     public void Get_WithExistingStorageDetailId_ReturnsMatchingStorageDetail()
     {
         // Arrange
-        // TODO: insert full chain + StorageDetail, capture storageDetailId
-
+        var id = 1;
         // Act
-        // TODO: call UnitOfWork.StorageDetailRepository.Get(storageDetailId)
+        var storageDetail = UnitOfWork.StorageDetailRepository.Get(id);
 
         // Assert
-        // TODO: Assert.That(result, Is.Not.Null)
-        // TODO: Assert.That(result!.Quantity, Is.EqualTo(expected quantity))
-        Assert.Ignore("TODO: implement");
+        Assert.That(storageDetail, Is.Not.Null);
+        Assert.That(storageDetail.StorageDetailId, Is.EqualTo(id));
     }
 
     [Test]
-    public void Get_WithNonExistingStorageDetailId_ReturnsNull()
-    {
-        // Act
-        // TODO: call UnitOfWork.StorageDetailRepository.Get(int.MaxValue)
-
-        // Assert
-        // TODO: Assert.That(result, Is.Null)
-        Assert.Ignore("TODO: implement");
-    }
+    public void Get_WithNonExistingStorageDetailId_ReturnsNull() =>
+        Assert.That(UnitOfWork.StorageDetailRepository.Get(int.MaxValue), Is.Null);
 
     [Test]
     public void Load_ByContractDetailId_ReturnsAllItemsInThatContractDetail()
@@ -60,10 +55,11 @@ public class StorageDetailRepositoryTests : RepositoryTestBase
 
         // Act
         // TODO: call Load(sd => sd.ContractDetailId == contractDetailId)
+        var result = UnitOfWork.StorageDetailRepository.Load(sd => sd.Quantity > 9 && sd.ContractDetailId == 5);
 
         // Assert
         // TODO: Assert.That(result, Has.Count.EqualTo(2))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result.Count(), Is.EqualTo(1));
     }
 
     [Test]
@@ -71,26 +67,36 @@ public class StorageDetailRepositoryTests : RepositoryTestBase
     {
         // Arrange
         // TODO: insert full chain + StorageDetail, Get(id) to retrieve entity
+        var storageDetail = UnitOfWork.StorageDetailRepository.Get(1);
+        var newDto = new StorageDetailDto
+        {
+            StorageDetailId = storageDetail!.StorageDetailId,
+            ContractDetailId = storageDetail.ContractDetailId,
+            ProductId = storageDetail.ProductId,
+            Quantity = storageDetail.Quantity + 100
+        };
 
         // Act
         // TODO: change Quantity, call Update(dto)
+        UnitOfWork.StorageDetailRepository.Update(newDto);
+        var updatedStorageDetail = UnitOfWork.StorageDetailRepository.Get(newDto.StorageDetailId!);
 
         // Assert
         // TODO: Get(id) and verify Quantity equals the new value
-        Assert.Ignore("TODO: implement");
+        Assert.That(storageDetail, Is.Not.Null);
+        Assert.That(storageDetail!.Quantity, Is.Not.EqualTo(updatedStorageDetail!.Quantity));
     }
 
     [Test]
     public void Delete_WithExistingStorageDetailId_RemovesStorageDetailFromDatabase()
     {
         // Arrange
-        // TODO: insert full chain + StorageDetail, capture id
-
+        var id = 2;
         // Act
-        // TODO: call Delete(id)
+        UnitOfWork.StorageDetailRepository.Delete(id);
+        var deletedStorageDetail = UnitOfWork.StorageDetailRepository.Get(id);
 
         // Assert
-        // TODO: Get(id) and verify result is null
-        Assert.Ignore("TODO: implement");
+        Assert.That(deletedStorageDetail, Is.Null);
     }
 }

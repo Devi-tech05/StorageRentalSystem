@@ -1,4 +1,5 @@
-using Warehouse.DTO.Main;
+using Warehouse.DTO.Lookups;
+using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Test.Repositories;
 
@@ -9,82 +10,96 @@ public class StorageStatusRepositoryTests : RepositoryTestBase
     public void Insert_WithValidStorageStatus_ReturnsNewPositiveId()
     {
         // Arrange
-        // TODO: create a StorageStatusDto (Main namespace) with a unique Name
-        //       Note: use Warehouse.DTO.Main.StorageStatusDto — the Lookups duplicate is dead code
+        // Using Unique(15) because the SQL schema defines Name as varchar(15)
+        var dto = new StorageStatusDto
+        {
+            Name = Unique(15)
+        };
+
+        IStorageStatusRepository repository = UnitOfWork.StorageStatusRepository;
 
         // Act
-        // TODO: call UnitOfWork.StorageStatusRepository.Insert(dto)
+        int id = repository.Insert(dto);
+        var insertedStatus = repository.Get(id);
 
         // Assert
-        // TODO: Assert.That(id, Is.GreaterThan(0))
-        Assert.Ignore("TODO: implement");
+        Assert.That(id, Is.GreaterThan(0));
+        Assert.That(insertedStatus, Is.Not.Null);
+        Assert.That(insertedStatus!.Name, Is.EqualTo(dto.Name));
+        Assert.That(insertedStatus.IsDeleted, Is.False); // Should be 0 by default
     }
 
     [Test]
     public void Get_WithExistingStorageStatusId_ReturnsMatchingStatus()
     {
         // Arrange
-        // TODO: insert a StorageStatusDto, capture id
+        var id = 7;
 
         // Act
-        // TODO: call UnitOfWork.StorageStatusRepository.Get(id)
+        var result = UnitOfWork.StorageStatusRepository.Get(id);
 
         // Assert
-        // TODO: Assert.That(result, Is.Not.Null)
-        // TODO: Assert.That(result!.Name, Is.EqualTo(expected name))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result!.StorageStatusId, Is.EqualTo(id));
     }
 
     [Test]
-    public void Get_WithNonExistingStorageStatusId_ReturnsNull()
-    {
-        // Act
-        // TODO: call UnitOfWork.StorageStatusRepository.Get(int.MaxValue)
-
-        // Assert
-        // TODO: Assert.That(result, Is.Null)
-        Assert.Ignore("TODO: implement");
-    }
+    public void Get_WithNonExistingStorageStatusId_ReturnsNull() =>
+        Assert.That(UnitOfWork.StorageStatusRepository.Get(int.MaxValue), Is.Null);
 
     [Test]
-    public void Load_ByStatusName_ReturnsOnlyMatchingStatuses()
+    public void Load_ByExactName_ReturnsOnlyMatchingStatuses()
     {
         // Arrange
-        // TODO: insert two storage statuses with distinct names
-
         // Act
-        // TODO: call Load(s => s.Name == insertedName)
+        var result = UnitOfWork.StorageStatusRepository.Load(s => s.Name == "Status 2");
 
         // Assert
-        // TODO: Assert.That(result, Has.Count.EqualTo(1))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result.Count(), Is.EqualTo(1));
     }
 
     [Test]
-    public void Update_WithChangedStatusName_PersistsNewName()
+    public void Update_WithChangedName_PersistsNewName()
     {
         // Arrange
-        // TODO: insert a status, Get(id) to retrieve entity
+        var id = 2;
+        var existing = UnitOfWork.StorageStatusRepository.Get(id);
+
+        var updateDto = new StorageStatusDto
+        {
+            StorageStatusId = existing!.StorageStatusId,
+            Name = "NewName"
+        };
 
         // Act
-        // TODO: change Name, call Update(dto)
+        UnitOfWork.StorageStatusRepository.Update(updateDto);
+        var updated = UnitOfWork.StorageStatusRepository.Get(id);
 
         // Assert
-        // TODO: Get(id) and verify Name equals the new value
-        Assert.Ignore("TODO: implement");
+        Assert.That(updated, Is.Not.Null);
+        Assert.That(updated!.Name, Is.EqualTo("NewName"));
+        Assert.That(updated.UpdateDate, Is.Not.Null);
     }
 
     [Test]
-    public void Delete_WithExistingStorageStatusId_RemovesStatusFromDatabase()
+    public void Delete_WithExistingStorageStatusId_SoftDeletesStatus()
     {
         // Arrange
-        // TODO: insert a status, capture id
+        var id = 3;
 
         // Act
-        // TODO: call Delete(id)
+        UnitOfWork.StorageStatusRepository.Delete(id);
+        var result = UnitOfWork.StorageStatusRepository.Get(id);
 
         // Assert
-        // TODO: Get(id) and verify result is null
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Null);
+    }
+
+
+    // Helper for unique strings within varchar constraints
+    private static string Unique(int maxLength)
+    {
+        var raw = Guid.NewGuid().ToString("N");
+        return raw[..Math.Min(maxLength, raw.Length)];
     }
 }
