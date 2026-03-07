@@ -44,8 +44,7 @@ public class StorageDetailRepositoryTests : RepositoryTestBase
     }
 
     [Test]
-    public void Get_WithNonExistingStorageDetailId_ReturnsNull() =>
-        Assert.That(UnitOfWork.StorageDetailRepository.Get(int.MaxValue), Is.Null);
+    public void Get_WithNonExistingStorageDetailId_ReturnsNull() => Assert.That(UnitOfWork.StorageDetailRepository.Get(int.MaxValue), Is.Null);
 
     [Test]
     public void Load_ByContractDetailId_ReturnsAllItemsInThatContractDetail()
