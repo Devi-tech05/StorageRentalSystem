@@ -33,7 +33,7 @@ public class StorageStatusRepositoryTests : RepositoryTestBase
     public void Get_WithExistingStorageStatusId_ReturnsMatchingStatus()
     {
         // Arrange
-        var id = 7;
+        var id = 4;
 
         // Act
         var result = UnitOfWork.StorageStatusRepository.Get(id);
@@ -52,7 +52,7 @@ public class StorageStatusRepositoryTests : RepositoryTestBase
     {
         // Arrange
         // Act
-        var result = UnitOfWork.StorageStatusRepository.Load(s => s.Name == "Status 2");
+        var result = UnitOfWork.StorageStatusRepository.Load(s => s.Name == "Occupied");
 
         // Assert
         Assert.That(result.Count(), Is.EqualTo(1));

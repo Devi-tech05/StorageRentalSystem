@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using Warehouse.DTO.Main;
 
@@ -10,79 +11,150 @@ public class LoginHistoryRepositoryTests : RepositoryTestBase
     public void Insert_WithValidLoginHistory_ReturnsNewPositiveId()
     {
         // Arrange
-        // TODO: insert Employee + User to get a valid UserId (Users.EmployeeId is the FK)
-        // TODO: create a LoginHistoryDto with that UserId and LoginAt = DateTime.UtcNow
+        var employeeId = UnitOfWork.EmployeeRepository.Insert(new EmployeeDto
+        {
+            PersonalId = Guid.NewGuid().ToString("N")[..11],
+            FirstName = "Login",
+            LastName = "User",
+            Phone = "5" + Guid.NewGuid().ToString("N")[..11],
+            Email = $"e{Guid.NewGuid():N}"[..10] + "@t.com"
+        });
+
+        var userId = UnitOfWork.UserRepository.Insert(new UserDto
+        {
+            EmployeeId = employeeId,
+            Username = "user_" + Guid.NewGuid().ToString("N")[..8],
+            Password = Encoding.UTF8.GetBytes("testpassword")
+        });
+
+        var dto = new LoginHistoryDto
+        {
+            UserId = userId,
+            LoginAt = DateTime.UtcNow
+        };
 
         // Act
-        // TODO: call UnitOfWork.LoginHistoryRepository.Insert(dto)
+        var id = UnitOfWork.LoginHistoryRepository.Insert(dto);
 
         // Assert
-        // TODO: Assert.That(id, Is.GreaterThan(0))
-        Assert.Ignore("TODO: implement");
+        Assert.That(id, Is.GreaterThan(0));
     }
 
     [Test]
     public void Get_WithExistingLoginHistoryId_ReturnsMatchingRecord()
     {
         // Arrange
-        // TODO: insert Employee + User + LoginHistory, capture loginHistoryId
+        var employeeId = UnitOfWork.EmployeeRepository.Insert(new EmployeeDto
+        {
+            PersonalId = Guid.NewGuid().ToString("N")[..11],
+            FirstName = "Login",
+            LastName = "User",
+            Phone = "5" + Guid.NewGuid().ToString("N")[..11],
+            Email = $"e{Guid.NewGuid():N}"[..10] + "@t.com"
+        });
+
+        var userId = UnitOfWork.UserRepository.Insert(new UserDto
+        {
+            EmployeeId = employeeId,
+            Username = "user_" + Guid.NewGuid().ToString("N")[..8],
+            Password = Encoding.UTF8.GetBytes("testpassword")
+        });
+
+        var loginHistoryId = UnitOfWork.LoginHistoryRepository.Insert(new LoginHistoryDto
+        {
+            UserId = userId,
+            LoginAt = DateTime.UtcNow
+        });
 
         // Act
-        // TODO: call UnitOfWork.LoginHistoryRepository.Get(loginHistoryId)
+        var result = UnitOfWork.LoginHistoryRepository.Get(loginHistoryId);
 
         // Assert
-        // TODO: Assert.That(result, Is.Not.Null)
-        // TODO: Assert.That(result!.UserId, Is.EqualTo(expected userId))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result!.UserId, Is.EqualTo(userId));
     }
 
     [Test]
     public void Get_WithNonExistingLoginHistoryId_ReturnsNull()
     {
         // Act
-        // TODO: call UnitOfWork.LoginHistoryRepository.Get(int.MaxValue)
+        var result = UnitOfWork.LoginHistoryRepository.Get(int.MaxValue);
 
         // Assert
-        // TODO: Assert.That(result, Is.Null)
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Null);
     }
 
     [Test]
     public void Load_ByUserId_ReturnsAllLoginEntriesForThatUser()
     {
         // Arrange
-        // TODO: insert Employee + User, then insert two LoginHistory records for same UserId
+        var employeeId = UnitOfWork.EmployeeRepository.Insert(new EmployeeDto
+        {
+            PersonalId = Guid.NewGuid().ToString("N")[..11],
+            FirstName = "Login",
+            LastName = "User",
+            Phone = "5" + Guid.NewGuid().ToString("N")[..11],
+            Email = $"e{Guid.NewGuid():N}"[..10] + "@t.com"
+        });
+
+        var userId = UnitOfWork.UserRepository.Insert(new UserDto
+        {
+            EmployeeId = employeeId,
+            Username = "user_" + Guid.NewGuid().ToString("N")[..8],
+            Password = Encoding.UTF8.GetBytes("testpassword")
+        });
+
+        UnitOfWork.LoginHistoryRepository.Insert(new LoginHistoryDto { UserId = userId, LoginAt = DateTime.UtcNow });
+        UnitOfWork.LoginHistoryRepository.Insert(new LoginHistoryDto { UserId = userId, LoginAt = DateTime.UtcNow.AddMinutes(1) });
 
         // Act
-        // TODO: call Load(lh => lh.UserId == userId)
+        var result = UnitOfWork.LoginHistoryRepository.Load(lh => lh.UserId == userId).ToList();
 
         // Assert
-        // TODO: Assert.That(result, Has.Count.EqualTo(2))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Has.Count.EqualTo(2));
     }
 
     [Test]
     public void Load_WithPredicateThatMatchesNothing_ReturnsEmptyCollection()
     {
         // Act
-        // TODO: call Load(lh => lh.UserId == int.MaxValue)
+        var result = UnitOfWork.LoginHistoryRepository.Load(lh => lh.UserId == int.MaxValue).ToList();
 
         // Assert
-        // TODO: Assert.That(result, Is.Empty)
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Empty);
     }
 
     [Test]
     public void Delete_WithExistingLoginHistoryId_RemovesRecordFromDatabase()
     {
         // Arrange
-        // TODO: insert Employee + User + LoginHistory, capture id
+        var employeeId = UnitOfWork.EmployeeRepository.Insert(new EmployeeDto
+        {
+            PersonalId = Guid.NewGuid().ToString("N")[..11],
+            FirstName = "Login",
+            LastName = "User",
+            Phone = "5" + Guid.NewGuid().ToString("N")[..11],
+            Email = $"e{Guid.NewGuid():N}"[..10] + "@t.com"
+        });
+
+        var userId = UnitOfWork.UserRepository.Insert(new UserDto
+        {
+            EmployeeId = employeeId,
+            Username = "user_" + Guid.NewGuid().ToString("N")[..8],
+            Password = Encoding.UTF8.GetBytes("testpassword")
+        });
+
+        var id = UnitOfWork.LoginHistoryRepository.Insert(new LoginHistoryDto
+        {
+            UserId = userId,
+            LoginAt = DateTime.UtcNow
+        });
 
         // Act
-        // TODO: call Delete(id)
+        UnitOfWork.LoginHistoryRepository.Delete(id);
 
         // Assert
-        // TODO: Get(id) and verify result is null
-        Assert.Ignore("TODO: implement");
+        var result = UnitOfWork.LoginHistoryRepository.Get(id);
+        Assert.That(result, Is.Null);
     }
 }

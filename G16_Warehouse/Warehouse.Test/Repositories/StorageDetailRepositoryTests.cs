@@ -55,7 +55,7 @@ public class StorageDetailRepositoryTests : RepositoryTestBase
         var result = UnitOfWork.StorageDetailRepository.Load(sd => sd.Quantity > 9 && sd.ContractDetailId == 5);
 
         // Assert
-        Assert.That(result.Count(), Is.EqualTo(1));
+        Assert.That(result.Count(), Is.EqualTo(2));
     }
 
     [Test]

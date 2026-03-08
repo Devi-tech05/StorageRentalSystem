@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using Warehouse.DTO.Main;
 
@@ -10,100 +11,97 @@ public class UserRepositoryTests : RepositoryTestBase
     public void Insert_WithValidUser_ReturnsEmployeeId()
     {
         // Arrange
-        // TODO: insert an EmployeeDto to get a valid EmployeeId (Users.EmployeeId FK → Employees)
-        // TODO: create a UserDto with that EmployeeId, a unique Username, and Password as byte[]
-        //       e.g. Password = Encoding.UTF8.GetBytes("testpassword")
+        var employeeId = UnitOfWork.EmployeeRepository.Insert(new EmployeeDto
+        {
+            PersonalId = Guid.NewGuid().ToString("N")[..11],
+            FirstName = "User",
+            LastName = "Employee",
+            Phone = "5" + Guid.NewGuid().ToString("N")[..11],
+            Email = $"u{Guid.NewGuid():N}"[..10] + "@t.com"
+        });
+
+        var dto = new UserDto
+        {
+            EmployeeId = employeeId,
+            Username = "user_" + Guid.NewGuid().ToString("N")[..8],
+            Password = Encoding.UTF8.GetBytes("testpassword")
+        };
 
         // Act
-        // TODO: call UnitOfWork.UserRepository.Insert(dto)
+        var id = UnitOfWork.UserRepository.Insert(dto);
 
         // Assert
-        // TODO: Assert.That(id, Is.GreaterThan(0))
-        Assert.Ignore("TODO: implement");
+        Assert.That(id, Is.GreaterThan(0));
     }
 
     [Test]
     public void Get_WithExistingEmployeeId_ReturnsMatchingUser()
     {
         // Arrange
-        // TODO: insert Employee + User, capture employeeId
+        const int employeeId = 1;
+        const string expectedUsername = "admin";
 
         // Act
-        // TODO: call UnitOfWork.UserRepository.Get(employeeId)
+        var result = UnitOfWork.UserRepository.Get(employeeId);
 
         // Assert
-        // TODO: Assert.That(result, Is.Not.Null)
-        // TODO: Assert.That(result!.Username, Is.EqualTo(expected username))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Not.Null);
+        Assert.That(result!.Username, Is.EqualTo(expectedUsername));
     }
 
     [Test]
     public void Get_WithNonExistingEmployeeId_ReturnsNull()
     {
         // Act
-        // TODO: call UnitOfWork.UserRepository.Get(int.MaxValue)
+        var result = UnitOfWork.UserRepository.Get(int.MaxValue);
 
         // Assert
-        // TODO: Assert.That(result, Is.Null)
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Is.Null);
     }
 
     [Test]
     public void Load_ByUsername_ReturnsOnlyMatchingUsers()
     {
         // Arrange
-        // TODO: insert two Employee + User pairs with distinct usernames
+        const string username = "manager";
 
         // Act
-        // TODO: call Load(u => u.Username == insertedUsername)
+        var result = UnitOfWork.UserRepository.Load(u => u.Username == username).ToList();
 
         // Assert
-        // TODO: Assert.That(result, Has.Count.EqualTo(1))
-        Assert.Ignore("TODO: implement");
+        Assert.That(result, Has.Count.EqualTo(1));
+        Assert.That(result.First().Username, Is.EqualTo(username));
     }
 
     [Test]
     public void Update_WithChangedUsername_PersistsNewUsername()
     {
         // Arrange
-        // TODO: insert Employee + User, Get(employeeId) to retrieve entity
+        var dto = UnitOfWork.UserRepository.Get(3);
+        Assert.That(dto, Is.Not.Null);
+
+        dto!.Username = "employee1_updated";
 
         // Act
-        // TODO: change Username, call Update(dto)
+        UnitOfWork.UserRepository.Update(dto);
 
         // Assert
-        // TODO: Get(employeeId) and verify Username equals the new value
-        Assert.Ignore("TODO: implement");
+        var updated = UnitOfWork.UserRepository.Get(3);
+        Assert.That(updated, Is.Not.Null);
+        Assert.That(updated!.Username, Is.EqualTo("employee1_updated"));
     }
 
     [Test]
     public void Delete_WithExistingEmployeeId_RemovesUserFromDatabase()
     {
         // Arrange
-        // TODO: insert Employee + User, capture employeeId
+        const int employeeId = 5;
 
         // Act
-        // TODO: call Delete(employeeId)
+        UnitOfWork.UserRepository.Delete(employeeId);
 
         // Assert
-        // TODO: Get(employeeId) and verify result is null
-        Assert.Ignore("TODO: implement");
-    }
-
-    [Test]
-    public void IsLoginUnique_CurrentlyThrowsNotImplementedException()
-    {
-        // This test documents the known gap: IsLoginUnique is not implemented.
-        // Replace this test with a real implementation once the method is written.
-
-        // Arrange
-        // TODO: insert Employee + User with a known username
-
-        // Act & Assert
-        // TODO: Assert.Throws<NotImplementedException>(() => UnitOfWork.UserRepository.IsLoginUnique("someUsername"))
-        //       Once implemented, remove this test and add:
-        //         IsLoginUnique_WithExistingUsername_ReturnsFalse
-        //         IsLoginUnique_WithUniqueUsername_ReturnsTrue
-        Assert.Ignore("TODO: implement (method currently throws NotImplementedException)");
+        var result = UnitOfWork.UserRepository.Get(employeeId);
+        Assert.That(result, Is.Null);
     }
 }

@@ -5,7 +5,7 @@ namespace Warehouse.Test.Repositories.DbTools;
 
 internal static class DbHelper
 {
-    private const string ConnectionString = "server=.; database=G16_Warehouse_Test; Integrated Security=true; TrustServerCertificate=true";
+    private const string ConnectionString = "server=BESODE-NOTE; database=WarehouseTest; Integrated Security=true; TrustServerCertificate=true";
 
     public static void SeedTestData() => ExecuteStoredProcedure("udp_SeedTestData");
 

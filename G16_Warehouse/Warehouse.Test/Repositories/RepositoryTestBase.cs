@@ -6,7 +6,7 @@ namespace Warehouse.Test.Repositories
 {
     public abstract class RepositoryTestBase
     {
-        private const string ConnectionString = "server=.; database=G16_Warehouse_Test; Integrated Security=true; TrustServerCertificate=true";
+        private const string ConnectionString = "server=BESODE-NOTE; database=WarehouseTest; Integrated Security=true; TrustServerCertificate=true";
         private SqlConnection _connection = null!;
         protected UnitOfWork UnitOfWork = null!; 
 

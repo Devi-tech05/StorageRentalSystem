@@ -10,8 +10,6 @@ public sealed class ProductDto
     public int CategoryId { get; set; }
     public string Name { get; set; } = default!;
     public string SKU { get; set; } = default!;
-    [IgnoreForInsert]
-    [IgnoreForUpdate]
     public string? Description { get; set; }
     [IgnoreForInsert]
     [IgnoreForUpdate]

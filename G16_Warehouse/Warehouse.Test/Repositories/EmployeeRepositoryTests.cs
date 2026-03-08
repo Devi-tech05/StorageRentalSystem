@@ -38,8 +38,8 @@ public class EmployeeRepositoryTests : RepositoryTestBase
     public void Get_WithExistingEmployeeId_ReturnsMatchingEmployee()
     {
         // Act
-        var expected = "00000000007";
-        var result = UnitOfWork.EmployeeRepository.Get(expected);
+        var expected = "12345678901";
+        var result = UnitOfWork.EmployeeRepository.Get(1);
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -62,7 +62,7 @@ public class EmployeeRepositoryTests : RepositoryTestBase
     public void Load_ByLastName_ReturnsOnlyMatchingEmployees()
     {
         // Arrange
-        var insertedLastName = "LastName4";
+        var insertedLastName = "Beridze";
         
         // Act
         var result = UnitOfWork.EmployeeRepository.Load(e => 
@@ -90,32 +90,18 @@ public class EmployeeRepositoryTests : RepositoryTestBase
     public void Update_WithChangedEmail_PersistsNewEmail()
     {
         // Arrange
-        var newEmail = $"{new string(
-            Guid.NewGuid()
-                .ToString("N")
-                .Where(char.IsDigit)
-                .Take(11)
-                .ToArray()
-        )}Updated@test.com";
-        var newDto = new EmployeeDto
-        {
-            EmployeeId = 8,
-            PersonalId = new string(
-                Guid.NewGuid()
-                    .ToString("N")
-                    .Where(char.IsDigit) 
-                    .Take(11)
-                    .ToArray()
-            ),
-            FirstName = "Test",
-            LastName = "Employee",
-            Phone = "1234567890",
-            Email = newEmail
-        };
+        const int employeeId = 3;
+
+        var employee = UnitOfWork.EmployeeRepository.Get(employeeId);
+        Assert.That(employee, Is.Not.Null);
+
+        var newEmail = "updated2@test.com";
+
+        employee!.Email = newEmail;
 
         // Act
-        UnitOfWork.EmployeeRepository.Update(newDto);
-        var updatedEmployee = UnitOfWork.EmployeeRepository.Get(8);
+        UnitOfWork.EmployeeRepository.Update(employee);
+        var updatedEmployee = UnitOfWork.EmployeeRepository.Get(employeeId);
 
         // Assert
         Assert.That(updatedEmployee, Is.Not.Null);
@@ -126,8 +112,8 @@ public class EmployeeRepositoryTests : RepositoryTestBase
     public void Delete_WithExistingEmployeeId_RemovesEmployeeFromDatabase()
     {
         // Act
-        UnitOfWork.EmployeeRepository.Delete(9);
-        var result = UnitOfWork.EmployeeRepository.Get(9);
+        UnitOfWork.EmployeeRepository.Delete(2);
+        var result = UnitOfWork.EmployeeRepository.Get(2);
 
         // Assert
         Assert.That(result, Is.Null);
