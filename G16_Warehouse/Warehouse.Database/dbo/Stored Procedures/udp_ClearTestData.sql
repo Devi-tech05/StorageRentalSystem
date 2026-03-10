@@ -3,34 +3,34 @@
 begin
     set nocount on;
 
-delete from dbo.StorageDetails;
-delete from dbo.ContractDetails;
-delete from dbo.Contracts;
+    delete from dbo.StorageDetails;
+    delete from dbo.ContractDetails;
+    delete from dbo.Contracts;
 
-delete from dbo.LoginHistory;
+    delete from dbo.LoginHistory;
 
-delete from dbo.Storages;
+    delete from dbo.Storages;
 
-delete from dbo.PhysicalCustomers;
-delete from dbo.LegalCustomers;
-delete from dbo.Customers;
+    delete from dbo.PhysicalCustomers;
+    delete from dbo.LegalCustomers;
+    delete from dbo.Customers;
 
-delete from dbo.Users;
-delete from dbo.Employees;
+    delete from dbo.Users;
+    delete from dbo.Employees;
 
-delete from dbo.Products;
-delete from dbo.Categories;
+    delete from dbo.Products;
+    delete from dbo.Categories;
 
-delete from dbo.Permissions;
-delete from dbo.Roles;
+    delete from dbo.Permissions;
+    delete from dbo.Roles;
 
-delete from dbo.StorageStatuses;
-delete from dbo.ContractStatuses;
+    delete from dbo.StorageStatuses;
+    delete from dbo.ContractStatuses;
 
-delete from dbo.Cities;
-delete from dbo.Regions;
+    delete from dbo.Cities;
+    delete from dbo.Regions;
 
-dbcc checkident ('dbo.StorageDetails', reseed, 0);
+    dbcc checkident ('dbo.StorageDetails', reseed, 0);
     dbcc checkident ('dbo.ContractDetails', reseed, 0);
     dbcc checkident ('dbo.Contracts', reseed, 0);
 

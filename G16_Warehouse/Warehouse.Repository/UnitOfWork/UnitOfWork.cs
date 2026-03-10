@@ -80,6 +80,7 @@ public sealed class UnitOfWork : IUnitOfWork
 
     #endregion
 
+    //Todo: We need add UnitTest for transaction management to ensure that transactions are correctly started, committed, and rolled back, and that exceptions are handled properly.
     public void BeginTransaction()
     {
         if (_transaction != null)
@@ -91,6 +92,7 @@ public sealed class UnitOfWork : IUnitOfWork
 
     public void RollbackTransaction() => HandleTransaction(() => _transaction?.Rollback());
 
+    //Todo: Implement proper disposal pattern with finalizer if necessary, and consider using a transaction scope for better transaction management.
     public void Dispose()
     {
         if (_disposed)

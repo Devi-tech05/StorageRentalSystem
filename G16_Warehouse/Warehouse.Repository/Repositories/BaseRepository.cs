@@ -52,7 +52,7 @@ internal abstract class BaseRepository<T> : IBaseRepository<T> where T : class
     public virtual int Insert(T entity)
     {
         ArgumentNullException.ThrowIfNull(entity, nameof(entity));
-
+       
         var properties = typeof(T).GetProperties();
         var parameters = new DynamicParameters();
 

@@ -1,19 +1,19 @@
 using Microsoft.Data.SqlClient;
 using Warehouse.Repository.UnitOfWork;
+using Warehouse.Test.Configuration;
 using Warehouse.Test.Repositories.DbTools;
 
 namespace Warehouse.Test.Repositories
 {
     public abstract class RepositoryTestBase
     {
-        private const string ConnectionString = "server=BESODE-NOTE; database=WarehouseTest; Integrated Security=true; TrustServerCertificate=true";
         private SqlConnection _connection = null!;
         protected UnitOfWork UnitOfWork = null!; 
 
         [SetUp]
         public void SetUp()
         {
-            _connection = new SqlConnection(ConnectionString);
+            _connection = new SqlConnection(ConfigurationManager.ConnectionString);
             UnitOfWork = new UnitOfWork(_connection);
             _connection.Open();
         }
