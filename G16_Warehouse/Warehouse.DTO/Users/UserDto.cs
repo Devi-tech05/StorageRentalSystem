@@ -1,14 +1,13 @@
 ﻿using Warehouse.Extension.Attributes;
 
-namespace Warehouse.DTO.Main;
+namespace Warehouse.DTO.Users;
 
-[DbTable("Cities")]
-public class CityDto
+[DbTable("Users")]
+public sealed class UserDto
 {
-    [IgnoreForInsert]
-    public int? CityId { get; set; }
-    public int RegionId { get; set; }
-    public string Name { get; set; } = null!;
+    public int EmployeeId { get; set; }
+    public string Username { get; set; } = default!;
+    public byte[] Password { get; set; } = default!;
     [IgnoreForInsert]
     [IgnoreForUpdate]
     public DateTime? CreateDate { get; set; }
@@ -19,4 +18,3 @@ public class CityDto
     [IgnoreForUpdate]
     public bool? IsDeleted { get; set; }
 }
-

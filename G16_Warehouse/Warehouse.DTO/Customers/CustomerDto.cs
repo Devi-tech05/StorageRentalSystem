@@ -1,13 +1,15 @@
 ﻿using Warehouse.Extension.Attributes;
 
-namespace Warehouse.DTO.Main;
+namespace Warehouse.DTO.Locations;
 
-[DbTable("Users")]
-public sealed class UserDto
+[DbTable("Customers")]
+public class CustomerDto
 {
-    public int EmployeeId { get; set; }
-    public string Username { get; set; } = default!;
-    public byte[] Password { get; set; } = default!;
+    [IgnoreForInsert]
+    public int? CustomerId { get; set; }
+    public bool CustomerType { get; set; }
+    public required string Phone { get; set; }
+    public required string Email { get; set; }
     [IgnoreForInsert]
     [IgnoreForUpdate]
     public DateTime? CreateDate { get; set; }

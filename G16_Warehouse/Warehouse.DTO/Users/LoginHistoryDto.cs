@@ -1,6 +1,6 @@
 ﻿using Warehouse.Extension.Attributes;
 
-namespace Warehouse.DTO.Main;
+namespace Warehouse.DTO.Users;
 
 [DbTable("LoginHistory")]
 public class LoginHistoryDto

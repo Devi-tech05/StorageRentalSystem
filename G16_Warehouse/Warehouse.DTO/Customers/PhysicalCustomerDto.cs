@@ -1,6 +1,6 @@
 ﻿using Warehouse.Extension.Attributes;
 
-namespace Warehouse.DTO.Main;
+namespace Warehouse.DTO.Customer;
 
 [DbTable("PhysicalCustomers")]
 public sealed class PhysicalCustomerDto

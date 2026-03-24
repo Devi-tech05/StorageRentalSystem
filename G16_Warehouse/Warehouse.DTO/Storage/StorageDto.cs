@@ -1,16 +1,19 @@
 ﻿using Warehouse.Extension.Attributes;
 
-namespace Warehouse.DTO.Main;
+namespace Warehouse.DTO.Storage;
 
-[DbTable("Products")]
-public sealed class ProductDto
+[DbTable("Storages")]
+public sealed class StorageDto
 {
     [IgnoreForInsert]
-    public int? ProductId { get; set; }
-    public int CategoryId { get; set; }
+    public int? StorageId { get; set; }
+    public int Status { get; set; }
+    public int CityId { get; set; }
     public string Name { get; set; } = default!;
-    public string SKU { get; set; } = default!;
     public string? Description { get; set; }
+    public double Capacity { get; set; }
+    public string Address { get; set; } = default!;
+    public decimal Price { get; set; }
     [IgnoreForInsert]
     [IgnoreForUpdate]
     public DateTime? CreateDate { get; set; }

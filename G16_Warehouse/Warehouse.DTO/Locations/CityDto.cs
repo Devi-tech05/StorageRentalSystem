@@ -1,23 +1,22 @@
 ﻿using Warehouse.Extension.Attributes;
 
-namespace Warehouse.DTO.Main;
+namespace Warehouse.DTO.Locations;
 
-[DbTable("Categories")]
-public sealed class CategoryDto
+[DbTable("Cities")]
+public class CityDto
 {
     [IgnoreForInsert]
-    public int? CategoryId { get; set; }
-    public string CategoryName { get; set; } = null!;
-
+    public int? CityId { get; set; }
+    public int RegionId { get; set; }
+    public string Name { get; set; } = null!;
     [IgnoreForInsert]
     [IgnoreForUpdate]
-    public DateTime? CreateDate { get; set; } // nullable
-
+    public DateTime? CreateDate { get; set; }
     [IgnoreForInsert]
     [IgnoreForUpdate]
     public DateTime? UpdateDate { get; set; }
-
     [IgnoreForInsert]
     [IgnoreForUpdate]
     public bool? IsDeleted { get; set; }
 }
+
