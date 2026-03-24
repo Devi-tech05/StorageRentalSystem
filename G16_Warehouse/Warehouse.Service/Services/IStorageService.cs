@@ -1,4 +1,5 @@
-﻿using Warehouse.DTO.Main;
+﻿using Warehouse.DTO.Enums;
+using Warehouse.DTO.Storage;
 
 namespace Warehouse.Service.Services;
 
@@ -6,7 +7,7 @@ public interface IStorageService
 {
     int Insert(StorageDto storage);
     void Update(StorageDto storage);
-    void ChangeStatus(int storageId, int statusId);
+    void ChangeStatus(int storageId, StorageStatus status);
     void Delete(int storageId);
     void StockProduct(StorageDetailDto detail);
     void UpdateStock(int storageDetailId, int newQuantity);

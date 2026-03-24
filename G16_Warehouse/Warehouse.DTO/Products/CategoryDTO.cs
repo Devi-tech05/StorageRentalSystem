@@ -1,6 +1,6 @@
 ﻿using Warehouse.Extension.Attributes;
 
-namespace Warehouse.DTO.Product;
+namespace Warehouse.DTO.Products;
 
 [DbTable("Categories")]
 public sealed class CategoryDto

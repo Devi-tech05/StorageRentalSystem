@@ -1,5 +1,5 @@
 ﻿using System.Linq.Expressions;
-using Warehouse.DTO.Main;
+using Warehouse.DTO.Users;
 
 namespace Warehouse.Service.Services;
 

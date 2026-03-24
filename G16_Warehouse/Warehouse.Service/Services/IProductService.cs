@@ -1,4 +1,5 @@
-﻿using Warehouse.DTO.Main;
+﻿using Warehouse.DTO.Products;
+using Warehouse.DTO.Storage;
 
 namespace Warehouse.Service.Services;
 
