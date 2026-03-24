@@ -6,18 +6,12 @@ namespace Warehouse.Service.Services;
 
 public interface IUserService
 {
-    int InsertWithEmployee(UserDto user, EmployeeDto employee);
-    void Insert(UserDto user);
+    int ResgistrateEmployee(UserDto user, EmployeeDto employee);
     void Update(UserDto user);
     void UpdateEmployee(EmployeeDto employee);
-    void Delete(int employeeId);
-    void DeleteWithEmployee(int employeeId);
-    void AssignUserToEmployee(int userId, int employeeId);
+    void Delete(int userId);
+    void DeleteWithEmployee(int userId);
+    void AssignUserToEmployee(int userId);
     UserDto? Login(string username, byte[] passwordHash);
-    IEnumerable<LoginHistoryDto> GetLoginHistory(int employeeId);
-    void AssignRole(int employeeId, int roleId);
-    void UnassignRole(int employeeId, int roleId);
-    bool HasPermission(int employeeId, int permissionId);
-    IEnumerable<PermissionDto> GetPermissions(int employeeId);
-    IEnumerable<RoleDto> GetRoles(int employeeId);
+    IEnumerable<LoginHistoryDto> GetLoginHistory(int userId);
 }

@@ -8,7 +8,6 @@ namespace Warehouse.Service.Services;
 public interface ICustomerService
 {
     int Register(CustomerType type, CustomerDto customer, LegalCustomerDto? legal = null, PhysicalCustomerDto? physical = null);
-    void UpdateContact(CustomerDto customer);
     void UpdateLegal(LegalCustomerDto legal);
     void UpdatePhysical(PhysicalCustomerDto physical);
     void Delete(int customerId);

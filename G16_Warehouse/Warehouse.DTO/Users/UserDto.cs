@@ -5,7 +5,7 @@ namespace Warehouse.DTO.Users;
 [DbTable("Users")]
 public sealed class UserDto
 {
-    public int EmployeeId { get; set; }
+    public int UserId { get; set; }
     public string Username { get; set; } = default!;
     public byte[] Password { get; set; } = default!;
     [IgnoreForInsert]

@@ -6,9 +6,9 @@ namespace Warehouse.Service.Services;
 public interface IContractService
 {
     int Create(ContractDto contract, IEnumerable<ContractDetailDto> details);
-    void AddStorage(ContractDetailDto detail);
-    void RemoveStorage(int contractDetailId);
-    void UpdateStoragePrice(int contractDetailId, decimal newPrice);
+    void AddContarctDetails(ContractDetailDto detail);
+    void RemoveContractDetails(int contractDetailId);
+    void UpdateContractPrice(int contractDetailId, decimal newPrice);
     void ChangeStatus(int contractId, ContractStatus newStatus);
     void Reassign(int contractId, int newEmployeeId);
     void AssignContractToCustomer(int contractId, int customerId);
