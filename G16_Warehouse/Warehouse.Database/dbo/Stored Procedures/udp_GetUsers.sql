@@ -6,7 +6,7 @@ begin
 
     select *
     from Users
-    where EmployeeId = @UserId
+    where UserId = @UserId
        and IsDeleted = 0;
    
 end

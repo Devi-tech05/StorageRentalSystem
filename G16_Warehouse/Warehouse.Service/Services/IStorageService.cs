@@ -1,0 +1,22 @@
+﻿using Warehouse.DTO.Main;
+
+namespace Warehouse.Service.Services;
+
+public interface IStorageService
+{
+    int Insert(StorageDto storage);
+    void Update(StorageDto storage);
+    void ChangeStatus(int storageId, int statusId);
+    void Delete(int storageId);
+    void StockProduct(StorageDetailDto detail);
+    void UpdateStock(int storageDetailId, int newQuantity);
+    void RemoveProduct(int storageDetailId);
+    void TransferStock(int fromStorageDetailId, int toStorageId, int quantity);
+    double GetOccupiedCapacity(int storageId);
+    double GetAvailableCapacity(int storageId);
+    bool IsRented(int storageId);
+    IEnumerable<StorageDto> GetAvailable();
+    IEnumerable<StorageDto> GetRented();
+    IEnumerable<StorageDto> GetByCity(int cityId);
+    IEnumerable<StorageDto> GetByMinCapacity(double minCapacity);
+}

@@ -13,7 +13,7 @@ begin
         update Employees
         set IsDeleted = 1,
             UpdateDate = getdate()
-        where EmployeeId = @EmployeeId
+        where UserID = @EmployeeId
           and IsDeleted = 0;
 
         if @@rowcount = 0

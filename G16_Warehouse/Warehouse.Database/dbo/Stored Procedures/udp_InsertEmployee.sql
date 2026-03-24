@@ -1,17 +1,20 @@
 ﻿-- Employees
 
 create procedure udp_InsertEmployee
+    @EmployeeId int output,
     @PersonalId char(11),
     @FirstName nvarchar(20),
     @LastName nvarchar(30),
     @Phone char(12),
-    @Email nvarchar(50),
-    @EmployeeId int output
+    @Email nvarchar(50)
 as
 begin
     set nocount on;
 
     begin try
+        if @EmployeeId is not null
+            raiserror('EmployeeId must be null for insert operation.', 16, 1);
+
         if @PersonalId is null or ltrim(rtrim(@PersonalId)) = ''
             raiserror('PersonalId cannot be empty.', 16, 1);
 
@@ -37,9 +40,8 @@ begin
 
         begin tran;
 
-        insert into Employees(PersonalId, FirstName, LastName, Phone, Email)
-        values (@PersonalId, @FirstName, @LastName, @Phone, @Email);
-        set @EmployeeId = scope_identity();
+        insert into Employees(UserID, PersonalId, FirstName, LastName, Phone, Email)
+        values (@EmployeeId, @PersonalId, @FirstName, @LastName, @Phone, @Email);
 
         commit;
         return 0;

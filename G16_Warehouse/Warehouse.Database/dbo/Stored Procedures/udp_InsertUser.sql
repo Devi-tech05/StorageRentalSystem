@@ -1,13 +1,13 @@
 ﻿create procedure udp_InsertUser
-    @EmployeeId int output,
     @Username varchar(40),
-    @Password varbinary(256)
+    @Password varbinary(256),
+    @UserId int output
     as
 begin
     set nocount on;
 
 begin try
-if @EmployeeId is null
+if @UserId is null
             raiserror('EmployeeId cannot be null.', 16, 1);
 
         if @Username is null or ltrim(rtrim(@Username)) = ''
@@ -19,8 +19,9 @@ if @EmployeeId is null
         if exists (select 1 from dbo.Users where Username = @Username and IsDeleted = 0)
             raiserror('Username already exists.', 16, 1);
 
-insert into dbo.Users (EmployeeId, Username, Password)
-values (@EmployeeId, @Username, @Password);
+insert into dbo.Users (Username, Password)
+values (@Username, @Password);
+set @UserId = SCOPE_IDENTITY();
 
 end try
 begin catch
