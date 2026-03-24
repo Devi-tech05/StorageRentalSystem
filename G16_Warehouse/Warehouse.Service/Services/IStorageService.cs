@@ -9,6 +9,7 @@ public interface IStorageService
     void Update(StorageDto storage);
     void ChangeStatus(int storageId, StorageStatus status);
     void Delete(int storageId);
+    void AssignStorageToCity(int storageId, int cityId);
     void StockProduct(StorageDetailDto detail);
     void UpdateStock(int storageDetailId, int newQuantity);
     void RemoveProduct(int storageDetailId);

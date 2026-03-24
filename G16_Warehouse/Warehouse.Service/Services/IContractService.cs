@@ -10,8 +10,8 @@ public interface IContractService
     void RemoveStorage(int contractDetailId);
     void UpdateStoragePrice(int contractDetailId, decimal newPrice);
     void ChangeStatus(int contractId, ContractStatus newStatus);
-    void Cancel(int contractId);
     void Reassign(int contractId, int newEmployeeId);
+    void AssignContractToCustomer(int contractId, int customerId);
     void Delete(int contractId);
     decimal GetTotalRentalPrice(int contractId);
     double GetTotalRentedCapacity(int contractId);
