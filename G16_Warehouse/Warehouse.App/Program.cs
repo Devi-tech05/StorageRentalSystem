@@ -11,7 +11,17 @@ namespace Warehouse.App
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+
+            DialogResult result;
+            using (LoginForm loginForm = new())
+            {
+                result = loginForm.ShowDialog();
+            }
+
+            if (result == DialogResult.OK)
+            {
+                Application.Run(new MainForm());
+            }
         }
     }
 }
