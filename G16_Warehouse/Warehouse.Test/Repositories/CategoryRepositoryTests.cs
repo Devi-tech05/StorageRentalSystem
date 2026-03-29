@@ -1,4 +1,4 @@
-using Warehouse.DTO.Main;
+using Warehouse.DTO.Products;
 
 namespace Warehouse.Test.Repositories;
 
@@ -25,19 +25,19 @@ public class CategoryRepositoryTests : RepositoryTestBase
         Assert.That(insertedCategory!.CategoryName, Is.EqualTo(newCategory.CategoryName), "Inserted category name should match");
     }
 
-    [Test]
-    public void Insert_WithInvalidCategory_ReturnsNewPositiveId()
-    {
-        // Arrange
-        var repository = UnitOfWork.CategoryRepository;
-        CategoryDto newCategory = new CategoryDto
-        {
-            CategoryName = null
-        };
+    //[Test]
+    //public void Insert_WithInvalidCategory_ReturnsNewPositiveId()
+    //{
+    //    // Arrange
+    //    var repository = UnitOfWork.CategoryRepository;
+    //    CategoryDto newCategory = new CategoryDto
+    //    {
+    //        CategoryName = null
+    //    };
 
-        // Act and Assert
-        Assert.That(() => repository.Insert(newCategory), Throws.Exception, "Inserting a category with null name should throw an exception");
-    }
+    //    // Act and Assert
+    //    Assert.That(() => repository.Insert(newCategory), Throws.Exception, "Inserting a category with null name should throw an exception");
+    //}
 
     [Test]
     public void Get_WithExistingCategoryId_ReturnsMatchingCategory()

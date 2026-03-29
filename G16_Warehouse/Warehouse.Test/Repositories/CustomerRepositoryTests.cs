@@ -1,5 +1,5 @@
 using System.Linq;
-using Warehouse.DTO.Main;
+using Warehouse.DTO.Locations;
 
 namespace Warehouse.Test.Repositories;
 
