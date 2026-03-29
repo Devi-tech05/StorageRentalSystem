@@ -65,19 +65,21 @@ begin
         (3, 'Coffee Pack', 'SKU-COF-000000000004', 'Premium coffee'),
         (4, 'Jacket',      'SKU-JAC-000000000005', 'Winter jacket');
 
-    insert into dbo.Users (Username, Password) values
-        ('admin',     HASHBYTES('SHA2_256', 'Kx9#mP2q')),
-        ('manager',   HASHBYTES('SHA2_256', 'Tz5$nL8w')),
-        ('employee1', HASHBYTES('SHA2_256', 'Qr3@jN6v')),
-        ('employee2', HASHBYTES('SHA2_256', 'Wy7!hM4b')),
-        ('viewer',    HASHBYTES('SHA2_256', 'Xp1%gK9c'));
+-- Step 1: Create Employees first
+    insert into dbo.Employees (PersonalId, FirstName, LastName, Phone, Email) values
+        ('12345678901', 'Giorgi', 'Beridze',    '555000000001', 'giorgi@test.com'),
+        ('12345678902', 'Nino',   'Kapanadze',  '555000000002', 'nino@test.com'),
+        ('12345678903', 'Luka',   'Gelashvili', '555000000003', 'luka@test.com'),
+        ('12345678904', 'Ana',    'Maisuradze', '555000000004', 'ana@test.com'),
+        ('12345678905', 'Dato',   'Kiknadze',   '555000000005', 'dato@test.com');
 
-    insert into dbo.Employees (UserId, PersonalId, FirstName, LastName, Phone, Email) values
-        (1, '12345678901', 'Giorgi', 'Beridze',    '555000000001', 'giorgi@test.com'),
-        (2, '12345678902', 'Nino',   'Kapanadze',  '555000000002', 'nino@test.com'),
-        (3, '12345678903', 'Luka',   'Gelashvili', '555000000003', 'luka@test.com'),
-        (4, '12345678904', 'Ana',    'Maisuradze', '555000000004', 'ana@test.com'),
-        (5, '12345678905', 'Dato',   'Kiknadze',   '555000000005', 'dato@test.com');
+-- Step 2: Create Users referencing Employees
+    insert into dbo.Users (EmployeeId, Username, Password) values
+        (1, 'admin',     HASHBYTES('SHA2_256', 'Kx9#mP2q')),
+        (2, 'manager',   HASHBYTES('SHA2_256', 'Tz5$nL8w')),
+        (3, 'employee1', HASHBYTES('SHA2_256', 'Qr3@jN6v')),
+        (4, 'employee2', HASHBYTES('SHA2_256', 'Wy7!hM4b')),
+        (5, 'viewer',    HASHBYTES('SHA2_256', 'Xp1%gK9c'));
 
     insert into dbo.Customers (CustomerType, Phone, Email) values
         (0, '599111111111', 'phys1@test.com'),

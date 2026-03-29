@@ -2,7 +2,7 @@
 
 create table Employees
 (
-    UserID int primary key references Users(UserID),
+    EmployeeId int identity(1,1) primary key,
     PersonalId char(11) not null, -- uniqueness will be in procedure
     FirstName nvarchar(20) not null,
     LastName nvarchar(30) not null,

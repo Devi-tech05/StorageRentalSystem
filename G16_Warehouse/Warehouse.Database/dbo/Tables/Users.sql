@@ -1,6 +1,6 @@
 ﻿create table Users
 (
-    UserId int primary key identity(1,1),
+    EmployeeId int primary key references Employees(EmployeeId),
     Username varchar(40) not null,
     Password varbinary(256) not null,
     CreateDate datetime not null default(getdate()),
