@@ -2,7 +2,7 @@
 
 namespace Warehouse.Test.Configuration;
 
-internal static class ConfigurationManager
+public static class ConfigurationManager
 {
     static ConfigurationManager()
     {

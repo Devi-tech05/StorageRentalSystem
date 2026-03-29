@@ -1,24 +1,31 @@
-﻿namespace Warehouse.App;
+﻿using Warehouse.DTO.Users;
+using Warehouse.Service.Services.Abstracts;
+
+namespace Warehouse.App;
 
 public partial class LoginForm : Form
 {
-    public LoginForm()
+    private readonly IAuthorisationService _authorisationService;
+    public UserDto? LoggedInUser { get; private set; } = null;
+
+    public LoginForm(IAuthorisationService authorisationService)
     {
         InitializeComponent();
-#if DEBUG
-        txtUsername.Text = "admin";
-        txtPassword.Text = "123";
-#endif
+        _authorisationService = authorisationService;
     }
 
     private void btnLogin_Click(object sender, EventArgs e)
     {
-        if (txtUsername.Text == "admin" && txtPassword.Text == "123")
+        UserDto? user = _authorisationService.Login(txtUsername.Text, txtPassword.Text);
+
+        if (user != null)
         {
+            LoggedInUser = user;
             DialogResult = DialogResult.OK;
             return;
         }
-        MessageBox.Show("Invalid username or password", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+        MessageBox.Show("Invalid username or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     private void LoginForm_Load(object sender, EventArgs e)

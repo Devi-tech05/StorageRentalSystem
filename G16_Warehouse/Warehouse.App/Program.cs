@@ -1,3 +1,10 @@
+using Microsoft.Data.SqlClient;
+using Warehouse.DTO.Users;
+using Warehouse.Repository.UnitOfWork;
+using Warehouse.Service.Services;
+using Warehouse.Service.Services.AuthorisationService;
+using Warehouse.Test.Configuration;
+
 namespace Warehouse.App
 {
     internal static class Program
@@ -5,22 +12,28 @@ namespace Warehouse.App
         /// <summary>
         ///  The main entry point for the application.
         /// </summary>
-        [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
 
+            using var connection = new SqlConnection(ConfigurationManager.ConnectionString);
+            connection.Open();
+
+            using var unitOfWork = new UnitOfWork(connection);
+            var authorisationService = new AuthorisationService(unitOfWork);
+
+            UserDto? loggedInUser = null;
+
             DialogResult result;
-            using (LoginForm loginForm = new())
+            using (var loginForm = new LoginForm(authorisationService))
             {
                 result = loginForm.ShowDialog();
+                loggedInUser = loginForm.LoggedInUser;
             }
 
             if (result == DialogResult.OK)
             {
-                Application.Run(new MainForm());
+                Application.Run(new MainForm(loggedInUser!));
             }
         }
     }
