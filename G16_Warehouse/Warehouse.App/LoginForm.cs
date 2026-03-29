@@ -20,4 +20,9 @@ public partial class LoginForm : Form
         }
         MessageBox.Show("Invalid username or password", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
+
+    private void LoginForm_Load(object sender, EventArgs e)
+    {
+
+    }
 }

@@ -5,6 +5,8 @@ namespace Warehouse.App
         public MainForm()
         {
             InitializeComponent();
+            logoutToolStripMenuItem.Image = SystemIcons.Shield.ToBitmap();
+            editToolStripMenuItem.Image = SystemIcons.Question.ToBitmap();
         }
 
         private void newToolStripMenuItem_Click(object sender, EventArgs e)

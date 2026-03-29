@@ -1,7 +1,7 @@
 ﻿using Dapper;
 using System.Data;
 using System.Data.Common;
-using Warehouse.DTO.Main;
+using Warehouse.DTO.Users;
 using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Repository.Repositories;
