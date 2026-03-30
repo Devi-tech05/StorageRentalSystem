@@ -11,6 +11,10 @@ public partial class LoginForm : Form
     public LoginForm(IAuthorisationService authorisationService)
     {
         InitializeComponent();
+#if DEBUG
+        txtUsername.Text = "admin";
+        txtPassword.Text = "admin123";
+#endif
         _authorisationService = authorisationService;
     }
 

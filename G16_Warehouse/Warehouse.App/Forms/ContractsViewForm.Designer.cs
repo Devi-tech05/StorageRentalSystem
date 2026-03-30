@@ -1,6 +1,6 @@
 ﻿namespace Warehouse.App
 {
-    partial class TestForm
+    partial class ContractsViewForm
     {
         /// <summary>
         /// Required designer variable.
@@ -28,19 +28,35 @@
         /// </summary>
         private void InitializeComponent()
         {
+            dataGridView1 = new DataGridView();
+            ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
-            // TestForm
+            // dataGridView1
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridView1.Location = new Point(0, 0);
+            dataGridView1.Name = "dataGridView1";
+            dataGridView1.Size = new Size(456, 210);
+            dataGridView1.TabIndex = 0;
+            // 
+            // ContractsViewForm
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(535, 296);
-            Name = "TestForm";
+            ClientSize = new Size(468, 222);
+            Controls.Add(dataGridView1);
+            Margin = new Padding(3, 2, 3, 2);
+            Name = "ContractsViewForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "TestForm";
+            Load += TestForm_Load;
+            ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
             ResumeLayout(false);
         }
 
         #endregion
+
+        private DataGridView dataGridView1;
     }
 }

@@ -1,9 +1,11 @@
 using Microsoft.Data.SqlClient;
+using Warehouse.App.Forms;
 using Warehouse.DTO.Users;
 using Warehouse.Repository.UnitOfWork;
 using Warehouse.Service.Services;
 using Warehouse.Service.Services.AuthorisationService;
 using Warehouse.Test.Configuration;
+using WarehouseCRM;
 
 namespace Warehouse.App
 {
@@ -33,7 +35,7 @@ namespace Warehouse.App
 
             if (result == DialogResult.OK)
             {
-                Application.Run(new MainForm(loggedInUser!));
+                Application.Run(new CustomerManagementForm(loggedInUser!, unitOfWork));
             }
         }
     }
