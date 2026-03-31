@@ -35,7 +35,7 @@ internal class PhysicalCustomerRepository(DbConnection connection, Func<DbTransa
         ArgumentNullException.ThrowIfNull(entity);
 
         var parameters = new DynamicParameters();
-        parameters.Add("@PhysicalCustomerId", entity.CustomerId, DbType.Int32);
+        parameters.Add("@CustomerId", entity.CustomerId, DbType.Int32);
         parameters.Add("@FirstName", entity.FirstName, DbType.String);
         parameters.Add("@LastName", entity.LastName, DbType.String);
         parameters.Add("@PersonalId", entity.PersonalId, DbType.String);

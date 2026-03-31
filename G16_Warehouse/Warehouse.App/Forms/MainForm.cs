@@ -19,20 +19,5 @@ namespace Warehouse.App
 
             toolStripStatusLabel1.Text = $"Logged in: {currentUser.Username}";
         }
-
-        private void newToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void MainForm_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void customizeToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
-        }
     }
 }
