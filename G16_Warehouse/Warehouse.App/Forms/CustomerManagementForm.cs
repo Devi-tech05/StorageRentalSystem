@@ -15,6 +15,7 @@ using Warehouse.DTO.Users;
 using Warehouse.Repository.Interfaces;
 using Warehouse.Repository.UnitOfWork;
 using Warehouse.Service.Services.Contracts;
+using Warehouse.Service.Services.Customers;
 
 namespace Warehouse.App.Forms
 {
@@ -23,6 +24,7 @@ namespace Warehouse.App.Forms
         private readonly IUnitOfWork _uow;
         private readonly UserDto _currentUser;
         private readonly ContractService _contractService;
+        private readonly CustomerService _customerService;
 
         private string currentSection = "customers";
 
@@ -45,6 +47,7 @@ namespace Warehouse.App.Forms
             _uow = uow;
             _currentUser = currentUser;
             _contractService = new ContractService(_uow);
+            _customerService = new CustomerService(_uow);
             InitializeForm();
             BuildMenuStrip();
             BuildToolStrip();
@@ -513,19 +516,28 @@ namespace Warehouse.App.Forms
             _uow.BeginTransaction();
             try
             {
-                int newId = _uow.CustomerRepository.Insert(new CustomerDto
+                var customer = new CustomerDto
                 {
                     CustomerType = dlg.IsLegal,
                     Phone = dlg.PhoneValue,
                     Email = dlg.EmailValue
-                });
+                };
+
+                var newId = _customerService.AddCustomer(customer);
+
 
                 if (!dlg.IsLegal)
-                    _uow.PhysicalCustomerRepository.Insert(new PhysicalCustomerDto
-                    { CustomerId = newId, FirstName = dlg.FirstNameValue, LastName = dlg.LastNameValue, PersonalId = dlg.PersonalIdValue });
+                {
+                    var physical = new PhysicalCustomerDto
+                    { CustomerId = newId, FirstName = dlg.FirstNameValue, LastName = dlg.LastNameValue, PersonalId = dlg.PersonalIdValue };
+                    _customerService.AddPhysicalCustomer(physical);
+                }
                 else
-                    _uow.LegalCustomerRepository.Insert(new LegalCustomerDto
-                    { CustomerId = newId, Name = dlg.CompanyNameValue, Address = dlg.AddressValue });
+                {
+                    var legal = new LegalCustomerDto
+                    { CustomerId = newId, Name = dlg.CompanyNameValue, Address = dlg.AddressValue };
+                    _customerService.AddLegalCustomer(legal);
+                }
 
                 _uow.CommitTransaction();
                 LoadGridForSection("customers");
