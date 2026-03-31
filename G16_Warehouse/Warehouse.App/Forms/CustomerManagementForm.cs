@@ -535,7 +535,7 @@ namespace Warehouse.App.Forms
 
         private void AddContract()
         {
-            using var dlg = new ContractFormDialog(null);
+            using var dlg = new ContractFormDialog(null, _uow);
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
             try
@@ -664,7 +664,7 @@ namespace Warehouse.App.Forms
             var contract = _uow.ContractRepository.Get(id);
             if (contract == null) return;
 
-            using var dlg = new ContractFormDialog(contract);
+            using var dlg = new ContractFormDialog(contract, _uow);
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
             try

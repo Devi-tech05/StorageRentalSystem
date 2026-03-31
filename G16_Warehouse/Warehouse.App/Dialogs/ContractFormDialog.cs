@@ -1,27 +1,42 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
 using Warehouse.DTO.Contracts;
+using Warehouse.Repository.Interfaces;
+using Warehouse.Repository.UnitOfWork;
 
-namespace Warehouse.App.Dialogs
+namespace Warehouse.App
 {
-    // ═══════════════════════════════════════════════════
-    // DIALOG: Contract
-    // ═══════════════════════════════════════════════════
     public class ContractFormDialog : Form
     {
-        private TextBox txtCustomerId = null!, txtEmployeeId = null!;
+        private readonly IUnitOfWork _uow;
+
+        // Selected IDs
+        private int _customerId;
+        private int _employeeId;
+
+        // Display labels
+        private Label lblCustomer = null!;
+        private Label lblEmployee = null!;
         private ComboBox cmbStatus = null!;
         private DataGridView dgDetails = null!;
 
-        public int CustomerIdValue => int.TryParse(txtCustomerId.Text, out var v) ? v : 0;
-        public int EmployeeIdValue => int.TryParse(txtEmployeeId.Text, out var v) ? v : 0;
+        public int CustomerIdValue => _customerId;
+        public int EmployeeIdValue => _employeeId;
         public byte StatusValue => (byte)(cmbStatus.SelectedIndex + 1);
-
         public List<ContractDetailRow> Details { get; private set; } = new();
 
-        public ContractFormDialog(ContractDto? existing)
+        public ContractFormDialog(ContractDto? existing, IUnitOfWork uow)
         {
+            _uow = uow;
             bool isEdit = existing != null;
+            _customerId = existing?.CustomerId ?? 0;
+            _employeeId = existing?.EmployeeId ?? 0;
+
             this.Text = isEdit ? "Edit Contract" : "Add Contract";
-            this.Size = new Size(620, 520);
+            this.Size = new Size(640, 540);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false; this.MinimizeBox = false;
             this.StartPosition = FormStartPosition.CenterParent;
@@ -30,33 +45,75 @@ namespace Warehouse.App.Dialogs
 
             int y = 12;
 
-            // ── Contract Info ──
-            var grpContract = new GroupBox { Text = "Contract Info", Location = new Point(12, y), Size = new Size(580, 105) };
+            // ═══ Contract Info ═══
+            var grpContract = new GroupBox { Text = "Contract Info", Location = new Point(12, y), Size = new Size(600, 115) };
 
-            grpContract.Controls.Add(new Label { Text = "Customer ID", Location = new Point(12, 22), AutoSize = true });
-            txtCustomerId = new TextBox { Location = new Point(12, 42), Size = new Size(170, 24), Text = existing?.CustomerId.ToString() ?? "" };
-            grpContract.Controls.Add(txtCustomerId);
+            // Customer picker
+            grpContract.Controls.Add(new Label { Text = "Customer", Location = new Point(12, 22), AutoSize = true });
+            lblCustomer = new Label
+            {
+                Location = new Point(12, 42),
+                Size = new Size(220, 24),
+                BorderStyle = BorderStyle.FixedSingle,
+                BackColor = Color.White,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Text = _customerId > 0 ? GetCustomerDisplayName(_customerId) : "Click to select..."
+            };
+            grpContract.Controls.Add(lblCustomer);
 
-            grpContract.Controls.Add(new Label { Text = "Employee ID", Location = new Point(200, 22), AutoSize = true });
-            txtEmployeeId = new TextBox { Location = new Point(200, 42), Size = new Size(170, 24), Text = existing?.EmployeeId.ToString() ?? "" };
-            grpContract.Controls.Add(txtEmployeeId);
+            var btnPickCustomer = new Button
+            {
+                Text = "...",
+                Location = new Point(234, 42),
+                Size = new Size(30, 24)
+            };
+            btnPickCustomer.Click += (s, e) => PickCustomer();
+            grpContract.Controls.Add(btnPickCustomer);
 
-            grpContract.Controls.Add(new Label { Text = "Status", Location = new Point(388, 22), AutoSize = true });
-            cmbStatus = new ComboBox { Location = new Point(388, 42), Size = new Size(180, 24), DropDownStyle = ComboBoxStyle.DropDownList };
+            // Employee picker
+            grpContract.Controls.Add(new Label { Text = "Employee", Location = new Point(280, 22), AutoSize = true });
+            lblEmployee = new Label
+            {
+                Location = new Point(280, 42),
+                Size = new Size(220, 24),
+                BorderStyle = BorderStyle.FixedSingle,
+                BackColor = Color.White,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Text = _employeeId > 0 ? GetEmployeeDisplayName(_employeeId) : "Click to select..."
+            };
+            grpContract.Controls.Add(lblEmployee);
+
+            var btnPickEmployee = new Button
+            {
+                Text = "...",
+                Location = new Point(502, 42),
+                Size = new Size(30, 24)
+            };
+            btnPickEmployee.Click += (s, e) => PickEmployee();
+            grpContract.Controls.Add(btnPickEmployee);
+
+            // Status
+            grpContract.Controls.Add(new Label { Text = "Status", Location = new Point(12, 76), AutoSize = true });
+            cmbStatus = new ComboBox
+            {
+                Location = new Point(70, 74),
+                Size = new Size(180, 24),
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
             cmbStatus.Items.AddRange(new object[] { "Pending", "Active", "Completed", "Cancelled" });
             cmbStatus.SelectedIndex = existing != null ? existing.ContractStatus - 1 : 0;
             grpContract.Controls.Add(cmbStatus);
 
             this.Controls.Add(grpContract);
-            y += 115;
+            y += 125;
 
-            // ── Contract Details (Storage + Product) ──
-            var grpDetails = new GroupBox { Text = "Contract Details (Storage & Products)", Location = new Point(12, y), Size = new Size(580, 300) };
+            // ═══ Contract Details ═══
+            var grpDetails = new GroupBox { Text = "Contract Details (Storage & Products)", Location = new Point(12, y), Size = new Size(600, 310) };
 
             dgDetails = new DataGridView
             {
                 Location = new Point(12, 22),
-                Size = new Size(556, 230),
+                Size = new Size(576, 230),
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -71,35 +128,52 @@ namespace Warehouse.App.Dialogs
                     Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
                 }
             };
-            dgDetails.Columns.Add("StorageId", "Storage ID");
-            dgDetails.Columns.Add("Price", "Price");
-            dgDetails.Columns.Add("ProductId", "Product ID");
-            dgDetails.Columns.Add("Quantity", "Quantity");
+
+            // Storage column with picker
+            var colStorage = new DataGridViewTextBoxColumn { Name = "StorageName", HeaderText = "Storage", ReadOnly = true };
+            var colStorageId = new DataGridViewTextBoxColumn { Name = "StorageId", HeaderText = "Storage ID", Width = 70 };
+            var colPrice = new DataGridViewTextBoxColumn { Name = "Price", HeaderText = "Price" };
+            var colProduct = new DataGridViewTextBoxColumn { Name = "ProductName", HeaderText = "Product", ReadOnly = true };
+            var colProductId = new DataGridViewTextBoxColumn { Name = "ProductId", HeaderText = "Product ID", Width = 70 };
+            var colQuantity = new DataGridViewTextBoxColumn { Name = "Quantity", HeaderText = "Quantity" };
+            var colPickStorage = new DataGridViewButtonColumn { Name = "PickStorage", HeaderText = "", Text = "...", UseColumnTextForButtonValue = true, Width = 30 };
+            var colPickProduct = new DataGridViewButtonColumn { Name = "PickProduct", HeaderText = "", Text = "...", UseColumnTextForButtonValue = true, Width = 30 };
+
+            var colSId = new DataGridViewTextBoxColumn { Name = "StorageId", Visible = false };
+            var colPId = new DataGridViewTextBoxColumn { Name = "ProductId", Visible = false };
+
+            dgDetails.Columns.AddRange(new DataGridViewColumn[] {
+                colStorageName(), colPickStorage, colSId,
+                new DataGridViewTextBoxColumn { Name = "Price", HeaderText = "Price" },
+                colProductName(), colPickProduct, colPId,
+                new DataGridViewTextBoxColumn { Name = "Quantity", HeaderText = "Quantity" }
+            });
+
+            dgDetails.CellContentClick += DgDetails_CellClick;
 
             grpDetails.Controls.Add(dgDetails);
 
-            // Buttons for detail rows
-            var btnAddRow = new Button { Text = "+ Add Row", Location = new Point(12, 260), Size = new Size(90, 28), FlatStyle = FlatStyle.Flat };
-            btnAddRow.Click += (s, e) => dgDetails.Rows.Add("", "", "", "");
+            var btnAddRow = new Button { Text = "+ Add Row", Location = new Point(12, 262), Size = new Size(90, 28), FlatStyle = FlatStyle.Flat };
+            btnAddRow.Click += (s, e) => dgDetails.Rows.Add("Click ...", "", "", "", "Click ...", "", "", "");
 
-            var btnRemoveRow = new Button { Text = "- Remove", Location = new Point(110, 260), Size = new Size(90, 28), FlatStyle = FlatStyle.Flat, ForeColor = Color.FromArgb(183, 28, 28) };
+            var btnRemoveRow = new Button { Text = "- Remove", Location = new Point(110, 262), Size = new Size(90, 28), FlatStyle = FlatStyle.Flat, ForeColor = Color.FromArgb(183, 28, 28) };
             btnRemoveRow.Click += (s, e) =>
             {
-                if (dgDetails.SelectedRows.Count > 0)
+                if (dgDetails.SelectedRows.Count > 0 && dgDetails.Rows.Count > 0)
                     dgDetails.Rows.RemoveAt(dgDetails.SelectedRows[0].Index);
             };
 
             grpDetails.Controls.Add(btnAddRow);
             grpDetails.Controls.Add(btnRemoveRow);
             this.Controls.Add(grpDetails);
-            y += 310;
+            y += 320;
 
-            // ── Save / Cancel ──
+            // ═══ Buttons ═══
             var btnSave = new Button
             {
                 Text = isEdit ? "Update" : "Save",
-                Size = new Size(80, 30),
-                Location = new Point(512, y),
+                Size = new Size(80, 32),
+                Location = new Point(532, y),
                 DialogResult = DialogResult.OK,
                 BackColor = Color.FromArgb(26, 93, 184),
                 ForeColor = Color.White,
@@ -108,16 +182,175 @@ namespace Warehouse.App.Dialogs
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.Click += (s, e) => CollectDetails();
 
-            var btnCancel = new Button { Text = "Cancel", Size = new Size(80, 30), Location = new Point(424, y), DialogResult = DialogResult.Cancel };
+            var btnCancel = new Button { Text = "Cancel", Size = new Size(80, 32), Location = new Point(444, y), DialogResult = DialogResult.Cancel };
             this.Controls.Add(btnSave);
             this.Controls.Add(btnCancel);
             this.AcceptButton = btnSave;
             this.CancelButton = btnCancel;
 
             // Default row
-            if (!isEdit) dgDetails.Rows.Add("", "", "", "");
+            if (!isEdit)
+                dgDetails.Rows.Add("Click ...", "", "", "", "Click ...", "", "", "");
         }
 
+        // ═══ Column helpers ═══
+        private DataGridViewTextBoxColumn colStorageName() => new() { Name = "StorageName", HeaderText = "Storage", ReadOnly = true };
+        private DataGridViewTextBoxColumn colProductName() => new() { Name = "ProductName", HeaderText = "Product", ReadOnly = true };
+
+        // ═══ PICKER: Customer ═══
+        private void PickCustomer()
+        {
+            try
+            {
+                var customers = _uow.CustomerRepository.Load(c => c.IsDeleted == false).ToList();
+
+                // Build display list with names
+                var displayList = new List<object>();
+                foreach (var c in customers)
+                {
+                    string name = "";
+                    if (!c.CustomerType)
+                    {
+                        var p = _uow.PhysicalCustomerRepository.Get(c.CustomerId ?? 0);
+                        name = p != null ? $"{p.FirstName} {p.LastName}" : "Unknown";
+                    }
+                    else
+                    {
+                        var l = _uow.LegalCustomerRepository.Get(c.CustomerId ?? 0);
+                        name = l?.Name ?? "Unknown";
+                    }
+
+                    displayList.Add(new
+                    {
+                        CustomerId = c.CustomerId ?? 0,
+                        Name = name,
+                        Type = c.CustomerType ? "Legal" : "Physical",
+                        Phone = c.Phone,
+                        Email = c.Email
+                    });
+                }
+
+                using var picker = new SearchPickerDialog("Select Customer", displayList, "CustomerId");
+                if (picker.ShowDialog(this) == DialogResult.OK)
+                {
+                    _customerId = picker.SelectedId;
+                    dynamic sel = picker.SelectedItem!;
+                    lblCustomer.Text = $"[{_customerId}] {sel.Name}";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading customers: {ex.Message}");
+            }
+        }
+
+        // ═══ PICKER: Employee ═══
+        private void PickEmployee()
+        {
+            try
+            {
+                var employees = _uow.EmployeeRepository.Load(e => e.IsDeleted == false).ToList();
+
+                var displayList = employees.Select(e => (object)new
+                {
+                    EmployeeId = e.EmployeeId,
+                    Name = $"{e.FirstName} {e.LastName}",
+                    Phone = e.Phone,
+                    Email = e.Email
+                }).ToList();
+
+                using var picker = new SearchPickerDialog("Select Employee", displayList, "EmployeeId");
+                if (picker.ShowDialog(this) == DialogResult.OK)
+                {
+                    _employeeId = picker.SelectedId;
+                    dynamic sel = picker.SelectedItem!;
+                    lblEmployee.Text = $"[{_employeeId}] {sel.Name}";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading employees: {ex.Message}");
+            }
+        }
+
+        // ═══ Grid cell click — Storage & Product pickers ═══
+        private void DgDetails_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            var colName = dgDetails.Columns[e.ColumnIndex].Name;
+
+            if (colName == "PickStorage")
+            {
+                PickStorage(e.RowIndex);
+            }
+            else if (colName == "PickProduct")
+            {
+                PickProduct(e.RowIndex);
+            }
+        }
+
+        // ═══ PICKER: Storage ═══
+        private void PickStorage(int rowIndex)
+        {
+            try
+            {
+                var storages = _uow.StorageRepository.Load(s => s.IsDeleted == false).ToList();
+
+                var displayList = storages.Select(s => (object)new
+                {
+                    StorageId = s.StorageId ?? 0,
+                    Name = s.Name,
+                    Address = s.Address,
+                    Capacity = s.Capacity,
+                    Price = s.Price
+                }).ToList();
+
+                using var picker = new SearchPickerDialog("Select Storage", displayList, "StorageId");
+                if (picker.ShowDialog(this) == DialogResult.OK)
+                {
+                    dynamic sel = picker.SelectedItem!;
+                    dgDetails.Rows[rowIndex].Cells["StorageName"].Value = $"[{sel.StorageId}] {sel.Name}";
+                    dgDetails.Rows[rowIndex].Cells["StorageId"].Value = sel.StorageId;
+                    dgDetails.Rows[rowIndex].Cells["Price"].Value = sel.Price;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading storages: {ex.Message}");
+            }
+        }
+
+        // ═══ PICKER: Product ═══
+        private void PickProduct(int rowIndex)
+        {
+            try
+            {
+                var products = _uow.ProductRepository.Load(p => p.IsDeleted == false).ToList();
+
+                var displayList = products.Select(p => (object)new
+                {
+                    ProductId = p.ProductId ?? 0,
+                    Name = p.Name,
+                    SKU = p.SKU,
+                    Description = p.Description ?? ""
+                }).ToList();
+
+                using var picker = new SearchPickerDialog("Select Product", displayList, "ProductId");
+                if (picker.ShowDialog(this) == DialogResult.OK)
+                {
+                    dynamic sel = picker.SelectedItem!;
+                    dgDetails.Rows[rowIndex].Cells["ProductName"].Value = $"[{sel.ProductId}] {sel.Name}";
+                    dgDetails.Rows[rowIndex].Cells["ProductId"].Value = sel.ProductId;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading products: {ex.Message}");
+            }
+        }
+
+        // ═══ Collect details ═══
         private void CollectDetails()
         {
             Details.Clear();
@@ -133,9 +366,40 @@ namespace Warehouse.App.Dialogs
                 });
             }
         }
+
+        // ═══ Display name helpers ═══
+        private string GetCustomerDisplayName(int id)
+        {
+            try
+            {
+                var c = _uow.CustomerRepository.Get(id);
+                if (c == null) return $"[{id}]";
+                if (!c.CustomerType)
+                {
+                    var p = _uow.PhysicalCustomerRepository.Get(id);
+                    return p != null ? $"[{id}] {p.FirstName} {p.LastName}" : $"[{id}]";
+                }
+                else
+                {
+                    var l = _uow.LegalCustomerRepository.Get(id);
+                    return l != null ? $"[{id}] {l.Name}" : $"[{id}]";
+                }
+            }
+            catch { return $"[{id}]"; }
+        }
+
+        private string GetEmployeeDisplayName(int id)
+        {
+            try
+            {
+                var e = _uow.EmployeeRepository.Get(id);
+                return e != null ? $"[{id}] {e.FirstName} {e.LastName}" : $"[{id}]";
+            }
+            catch { return $"[{id}]"; }
+        }
     }
 
-    // ── Helper class ──
+    // ═══ Helper class ═══
     public class ContractDetailRow
     {
         public int StorageId { get; set; }

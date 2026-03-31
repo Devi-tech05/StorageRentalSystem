@@ -5,7 +5,8 @@ namespace Warehouse.DTO.Users;
 [DbTable("Employees")]
 public class EmployeeDto
 {
-    public int UserId { get; set; }
+    [IgnoreForInsert]
+    public int EmployeeId { get; set; }
     public required string PersonalId { get; set; }
     public required string FirstName { get; set; }
     public required string LastName { get; set; }

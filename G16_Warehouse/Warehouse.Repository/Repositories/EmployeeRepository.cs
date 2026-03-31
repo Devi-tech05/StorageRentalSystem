@@ -17,7 +17,7 @@ internal class EmployeeRepository(DbConnection connection, Func<DbTransaction?> 
         ArgumentNullException.ThrowIfNull(entity);
 
         var parameters = new DynamicParameters();
-        parameters.Add("@EmployeeId", entity.UserId, DbType.String, direction: ParameterDirection.InputOutput);
+        parameters.Add("@EmployeeId", entity.EmployeeId, DbType.String, direction: ParameterDirection.InputOutput);
         parameters.Add("@PersonalId", entity.PersonalId, DbType.String);
         parameters.Add("@FirstName", entity.FirstName, DbType.String);
         parameters.Add("@LastName", entity.LastName, DbType.String);
