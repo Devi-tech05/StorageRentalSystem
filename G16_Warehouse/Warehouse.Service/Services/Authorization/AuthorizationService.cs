@@ -2,13 +2,13 @@
 using Warehouse.Repository.UnitOfWork;
 using Warehouse.Service.Services.Abstracts;
 
-namespace Warehouse.Service.Services.AuthorisationService
+namespace Warehouse.Service.Services.Authorization
 {
-    public class AuthorisationService : IAuthorisationService
+    public class AuthorizationService : IAuthorizationService
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public AuthorisationService(IUnitOfWork unitOfWork)
+        public AuthorizationService(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }

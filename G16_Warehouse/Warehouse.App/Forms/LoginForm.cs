@@ -5,22 +5,22 @@ namespace Warehouse.App;
 
 public partial class LoginForm : Form
 {
-    private readonly IAuthorisationService _authorisationService;
+    private readonly IAuthorizationService _authorizationService;
     public UserDto? LoggedInUser { get; private set; } = null;
 
-    public LoginForm(IAuthorisationService authorisationService)
+    public LoginForm(IAuthorizationService authorizationService)
     {
         InitializeComponent();
 #if DEBUG
         txtUsername.Text = "admin";
         txtPassword.Text = "admin123";
 #endif
-        _authorisationService = authorisationService;
+        _authorizationService = authorizationService;
     }
 
     private void btnLogin_Click(object sender, EventArgs e)
     {
-        UserDto? user = _authorisationService.Login(txtUsername.Text, txtPassword.Text);
+        UserDto? user = _authorizationService.Login(txtUsername.Text, txtPassword.Text);
 
         if (user != null)
         {

@@ -2,7 +2,7 @@
 
 namespace Warehouse.Service.Services.Abstracts
 {
-    public interface IAuthorisationService
+    public interface IAuthorizationService
     {
         UserDto? Login(string username, string password);
     }

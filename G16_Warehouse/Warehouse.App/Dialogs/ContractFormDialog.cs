@@ -1,10 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
-using System.Windows.Forms;
 using Warehouse.DTO.Contracts;
-using Warehouse.Repository.Interfaces;
 using Warehouse.Repository.UnitOfWork;
 
 namespace Warehouse.App

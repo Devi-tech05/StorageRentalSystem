@@ -2,18 +2,13 @@ using Microsoft.Data.SqlClient;
 using Warehouse.App.Forms;
 using Warehouse.DTO.Users;
 using Warehouse.Repository.UnitOfWork;
-using Warehouse.Service.Services;
-using Warehouse.Service.Services.AuthorisationService;
+using Warehouse.Service.Services.Authorization;
 using Warehouse.Test.Configuration;
-using WarehouseCRM;
 
 namespace Warehouse.App
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         static void Main()
         {
             ApplicationConfiguration.Initialize();
@@ -22,12 +17,12 @@ namespace Warehouse.App
             connection.Open();
 
             using var unitOfWork = new UnitOfWork(connection);
-            var authorisationService = new AuthorisationService(unitOfWork);
+            var authorizationService = new AuthorizationService(unitOfWork);
 
             UserDto? loggedInUser = null;
 
             DialogResult result;
-            using (var loginForm = new LoginForm(authorisationService))
+            using (var loginForm = new LoginForm(authorizationService))
             {
                 result = loginForm.ShowDialog();
                 loggedInUser = loginForm.LoggedInUser;
