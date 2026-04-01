@@ -3,6 +3,7 @@ using Warehouse.App.Forms;
 using Warehouse.DTO.Users;
 using Warehouse.Repository.UnitOfWork;
 using Warehouse.Service.Services.Authorization;
+using Warehouse.Service.Services.Factory;
 using Warehouse.Test.Configuration;
 
 namespace Warehouse.App
@@ -17,12 +18,12 @@ namespace Warehouse.App
             connection.Open();
 
             using var unitOfWork = new UnitOfWork(connection);
-            var authorizationService = new AuthorizationService(unitOfWork);
+            var serviceFactory = new ServiceFactory(unitOfWork);
 
             UserDto? loggedInUser = null;
 
             DialogResult result;
-            using (var loginForm = new LoginForm(authorizationService))
+            using (var loginForm = new LoginForm(serviceFactory))
             {
                 result = loginForm.ShowDialog();
                 loggedInUser = loginForm.LoggedInUser;
@@ -30,7 +31,7 @@ namespace Warehouse.App
 
             if (result == DialogResult.OK)
             {
-                Application.Run(new CustomerManagementForm(loggedInUser!, unitOfWork));
+                Application.Run(new CustomerManagementForm(loggedInUser!, unitOfWork, serviceFactory));
             }
         }
     }

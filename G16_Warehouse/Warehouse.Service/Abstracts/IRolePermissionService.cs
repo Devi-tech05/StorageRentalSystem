@@ -1,6 +1,6 @@
 ﻿using Warehouse.DTO.Lookups;
 
-namespace Warehouse.Service.Services;
+namespace Warehouse.Service.Abstracts;
 
 public interface IRolePermissionService
 {

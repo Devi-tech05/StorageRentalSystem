@@ -1,6 +1,6 @@
 ﻿using Warehouse.DTO.Users;
 
-namespace Warehouse.Service.Services.Abstracts
+namespace Warehouse.Service.Abstracts
 {
     public interface IAuthorizationService
     {

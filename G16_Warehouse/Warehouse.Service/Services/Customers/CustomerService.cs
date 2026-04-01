@@ -1,10 +1,11 @@
 ﻿using Warehouse.DTO.Customer;
 using Warehouse.DTO.Locations;
 using Warehouse.Repository.UnitOfWork;
+using Warehouse.Service.Abstracts;
 
 namespace Warehouse.Service.Services.Customers
 {
-    public class CustomerService
+    internal class CustomerService : ICustomerService
     {
         private readonly IUnitOfWork _uow;
 

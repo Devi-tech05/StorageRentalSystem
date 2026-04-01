@@ -1,10 +1,10 @@
 ﻿using Warehouse.DTO.Users;
 using Warehouse.Repository.UnitOfWork;
-using Warehouse.Service.Services.Abstracts;
+using Warehouse.Service.Abstracts;
 
 namespace Warehouse.Service.Services.Authorization
 {
-    public class AuthorizationService : IAuthorizationService
+    internal class AuthorizationService : IAuthorizationService
     {
         private readonly IUnitOfWork _unitOfWork;
 

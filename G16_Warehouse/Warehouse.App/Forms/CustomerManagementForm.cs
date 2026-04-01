@@ -8,8 +8,9 @@ using Warehouse.DTO.Products;
 using Warehouse.DTO.Storage;
 using Warehouse.DTO.Users;
 using Warehouse.Repository.UnitOfWork;
+using Warehouse.Service.Abstracts;
 using Warehouse.Service.Services.Contracts;
-using Warehouse.Service.Services.Customers;
+using Warehouse.Service.Services.Factory;
 
 namespace Warehouse.App.Forms
 {
@@ -19,8 +20,7 @@ namespace Warehouse.App.Forms
 
         private readonly IUnitOfWork _uow;
         private readonly UserDto _currentUser;
-        private readonly ContractService _contractService;
-        private readonly CustomerService _customerService;
+        private readonly IServiceFactory _serviceFactory;
 
         private string currentSection = "customers";
 
@@ -41,12 +41,11 @@ namespace Warehouse.App.Forms
 
         #region Constructor
 
-        public CustomerManagementForm(UserDto currentUser, IUnitOfWork uow)
+        public CustomerManagementForm(UserDto currentUser, IUnitOfWork uow, IServiceFactory serviceFactory)
         {
             _uow = uow;
             _currentUser = currentUser;
-            _contractService = new ContractService(_uow);
-            _customerService = new CustomerService(_uow);
+            _serviceFactory = serviceFactory;
             InitializeForm();
             BuildMenuStrip();
             BuildToolStrip();
@@ -58,7 +57,6 @@ namespace Warehouse.App.Forms
         #endregion
 
         #region Form Setup
-
         private void InitializeForm()
         {
             this.Text = "Warehouse — Customer Management";
@@ -450,9 +448,11 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Add("Email", "Email");
             dataGrid.Columns.Add("IdNumber", "Personal / Tax ID");
             dataGrid.Columns.Add("CreateDate", "Created");
-            dataGrid.Columns.Add("Status", "Status");
+            if (_currentUser.Username == "admin") dataGrid.Columns.Add("Status", "Status");
 
-            var customers = _uow.CustomerRepository.Load(c => c.IsDeleted == false).ToList();
+            var customers = _currentUser.Username != "admin"
+                ? _uow.CustomerRepository.Load(c => c.IsDeleted == false).ToList()
+                : _uow.CustomerRepository.Load(c => c.CustomerId > 0).ToList();
 
             if (tabIdx == 1) customers = customers.Where(c => !c.CustomerType).ToList();
             if (tabIdx == 2) customers = customers.Where(c => c.CustomerType).ToList();
@@ -633,6 +633,7 @@ namespace Warehouse.App.Forms
 
         private void AddCustomer()
         {
+            var service = _serviceFactory.GetOrCreate<ICustomerService>();
             using var dlg = new CustomerFormDialog(null, null, null);
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
@@ -646,19 +647,19 @@ namespace Warehouse.App.Forms
                     Email = dlg.EmailValue
                 };
 
-                var newId = _customerService.AddCustomer(customer);
+                var newId = service.AddCustomer(customer);
 
                 if (!dlg.IsLegal)
                 {
                     var physical = new PhysicalCustomerDto
                     { CustomerId = newId, FirstName = dlg.FirstNameValue, LastName = dlg.LastNameValue, PersonalId = dlg.PersonalIdValue };
-                    _customerService.AddPhysicalCustomer(physical);
+                    service.AddPhysicalCustomer(physical);
                 }
                 else
                 {
                     var legal = new LegalCustomerDto
                     { CustomerId = newId, Name = dlg.CompanyNameValue, Address = dlg.AddressValue };
-                    _customerService.AddLegalCustomer(legal);
+                    service.AddLegalCustomer(legal);
                 }
 
                 _uow.CommitTransaction();
@@ -669,6 +670,7 @@ namespace Warehouse.App.Forms
 
         private void AddContract()
         {
+            var service = _serviceFactory.GetOrCreate<IContractService>();
             using var dlg = new ContractFormDialog(null, _uow);
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
@@ -689,7 +691,7 @@ namespace Warehouse.App.Forms
                     Quantity = d.Quantity
                 }).ToList();
 
-                _contractService.CreateContract(contract, details);
+                service.CreateContract(contract, details);
                 LoadGridForSection("contracts");
             }
             catch (Exception ex)
@@ -766,11 +768,16 @@ namespace Warehouse.App.Forms
                 _uow.CommitTransaction();
                 LoadGridForSection("customers");
             }
-            catch { _uow.RollbackTransaction(); throw; }
+            catch
+            {
+                _uow.RollbackTransaction();
+                MessageBox.Show($"Error: An error occurred while updating the customer.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void EditContract(int id)
         {
+            var service = _serviceFactory.GetOrCreate<IContractService>();
             var contract = _uow.ContractRepository.Get(id);
             if (contract == null) return;
 
@@ -782,7 +789,7 @@ namespace Warehouse.App.Forms
                 contract.CustomerId = dlg.CustomerIdValue;
                 contract.EmployeeId = dlg.EmployeeIdValue;
                 contract.ContractStatus = dlg.StatusValue;
-                _contractService.UpdateContract(contract);
+                service.UpdateContract(contract);
                 LoadGridForSection("contracts");
             }
             catch (Exception ex)

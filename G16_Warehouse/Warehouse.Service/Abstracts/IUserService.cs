@@ -2,7 +2,7 @@
 using Warehouse.DTO.Lookups;
 using Warehouse.DTO.Users;
 
-namespace Warehouse.Service.Services;
+namespace Warehouse.Service.Abstracts;
 
 //Todo: We should have Employee to User relation one-to-one. Primary table is Employee, and User is dependent. So when we delete Employee, User should be deleted as well.
 public interface IUserService

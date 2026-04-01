@@ -6,10 +6,11 @@ using System.Threading.Tasks;
 using Warehouse.DTO.Contracts;
 using Warehouse.DTO.Storage;
 using Warehouse.Repository.UnitOfWork;
+using Warehouse.Service.Abstracts;
 
 namespace Warehouse.Service.Services.Contracts
 {
-    public class ContractService
+    internal class ContractService : IContractService
     {
         private readonly IUnitOfWork _uow;
 

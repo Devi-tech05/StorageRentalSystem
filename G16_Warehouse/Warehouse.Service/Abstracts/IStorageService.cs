@@ -1,7 +1,7 @@
 ﻿using Warehouse.DTO.Enums;
 using Warehouse.DTO.Storage;
 
-namespace Warehouse.Service.Services;
+namespace Warehouse.Service.Abstracts;
 
 public interface IStorageService
 {
