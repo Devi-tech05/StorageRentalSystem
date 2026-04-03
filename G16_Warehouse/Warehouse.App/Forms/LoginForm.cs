@@ -1,15 +1,16 @@
 ﻿using Warehouse.DTO.Users;
+using Warehouse.Service;
 using Warehouse.Service.Abstracts;
-using Warehouse.Service.Services.Factory;
+using Warehouse.Service.Factory;
 
 namespace Warehouse.App;
 
 public partial class LoginForm : Form
 {
-    private readonly IServiceFactory _serviceFactory;
+    private readonly AppServices _serviceFactory;
     public UserDto? LoggedInUser { get; private set; } = null;
 
-    public LoginForm(IServiceFactory serviceFactory)
+    public LoginForm(AppServices serviceFactory)
     {
         InitializeComponent();
 #if DEBUG
@@ -21,7 +22,7 @@ public partial class LoginForm : Form
 
     private void btnLogin_Click(object sender, EventArgs e)
     {
-        UserDto? user = _serviceFactory.GetOrCreate<IAuthorizationService>().Login(txtUsername.Text, txtPassword.Text);
+        UserDto? user = _serviceFactory.Authorization.Login(txtUsername.Text, txtPassword.Text);
 
         if (user != null)
         {

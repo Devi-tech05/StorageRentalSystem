@@ -1,11 +1,12 @@
 using Warehouse.DTO.Contracts;
-using Warehouse.Repository.UnitOfWork;
+using Warehouse.Service;
 
 namespace Warehouse.App
 {
     public class ContractFormDialog : Form
     {
-        private readonly IUnitOfWork _uow;
+        private AppServices _services;
+        private string _currentUser;
 
         // Selected IDs
         private int _customerId;
@@ -22,9 +23,10 @@ namespace Warehouse.App
         public byte StatusValue => (byte)(cmbStatus.SelectedIndex + 1);
         public List<ContractDetailRow> Details { get; private set; } = new();
 
-        public ContractFormDialog(ContractDto? existing, IUnitOfWork uow)
+        public ContractFormDialog(ContractDto? existing, AppServices services, string currentUser)
         {
-            _uow = uow;
+            _services = services;
+            _currentUser = currentUser;
             bool isEdit = existing != null;
             _customerId = existing?.CustomerId ?? 0;
             _employeeId = existing?.EmployeeId ?? 0;
@@ -196,21 +198,20 @@ namespace Warehouse.App
         {
             try
             {
-                var customers = _uow.CustomerRepository.Load(c => c.IsDeleted == false).ToList();
+                var customers = _services.Customers.GetAll(s => _currentUser == "admin" || s.IsDeleted == false).ToList();
 
-                // Build display list with names
                 var displayList = new List<object>();
                 foreach (var c in customers)
                 {
                     string name = "";
                     if (!c.CustomerType)
                     {
-                        var p = _uow.PhysicalCustomerRepository.Get(c.CustomerId ?? 0);
+                        var p = _services.Customers.GetPhysical(c.CustomerId ?? 0);
                         name = p != null ? $"{p.FirstName} {p.LastName}" : "Unknown";
                     }
                     else
                     {
-                        var l = _uow.LegalCustomerRepository.Get(c.CustomerId ?? 0);
+                        var l = _services.Customers.GetLegal(c.CustomerId ?? 0);
                         name = l?.Name ?? "Unknown";
                     }
 
@@ -243,15 +244,14 @@ namespace Warehouse.App
         {
             try
             {
-                var employees = _uow.EmployeeRepository.Load(e => e.IsDeleted == false).ToList();
-
-                var displayList = employees.Select(e => (object)new
-                {
-                    EmployeeId = e.EmployeeId,
-                    Name = $"{e.FirstName} {e.LastName}",
-                    Phone = e.Phone,
-                    Email = e.Email
-                }).ToList();
+                var displayList = _services.Employees.GetAll(s => _currentUser == "admin" || s.IsDeleted == false)
+                    .Select(e => (object)new
+                    {
+                        EmployeeId = e.EmployeeId,
+                        Name = $"{e.FirstName} {e.LastName}",
+                        Phone = e.Phone,
+                        Email = e.Email
+                    }).ToList();
 
                 using var picker = new SearchPickerDialog("Select Employee", displayList, "EmployeeId");
                 if (picker.ShowDialog(this) == DialogResult.OK)
@@ -266,6 +266,7 @@ namespace Warehouse.App
                 MessageBox.Show($"Error loading employees: {ex.Message}");
             }
         }
+
 
         // ═══ Grid cell click — Storage & Product pickers ═══
         private void DgDetails_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -289,7 +290,7 @@ namespace Warehouse.App
         {
             try
             {
-                var storages = _uow.StorageRepository.Load(s => s.IsDeleted == false).ToList();
+                var storages = _services.Storages.GetAll(s => _currentUser == "admin" || s.IsDeleted == false).ToList();
 
                 var displayList = storages.Select(s => (object)new
                 {
@@ -320,7 +321,7 @@ namespace Warehouse.App
         {
             try
             {
-                var products = _uow.ProductRepository.Load(p => p.IsDeleted == false).ToList();
+                var products = _services.Products.GetAll(p => _currentUser == "admin" || p.IsDeleted == false).ToList();
 
                 var displayList = products.Select(p => (object)new
                 {
@@ -366,16 +367,16 @@ namespace Warehouse.App
         {
             try
             {
-                var c = _uow.CustomerRepository.Get(id);
+                var c = _services.Customers.Get(id);
                 if (c == null) return $"[{id}]";
                 if (!c.CustomerType)
                 {
-                    var p = _uow.PhysicalCustomerRepository.Get(id);
+                    var p = _services.PhysicalCustomers.Get(id);
                     return p != null ? $"[{id}] {p.FirstName} {p.LastName}" : $"[{id}]";
                 }
                 else
                 {
-                    var l = _uow.LegalCustomerRepository.Get(id);
+                    var l = _services.LegalCustomers.Get(id);
                     return l != null ? $"[{id}] {l.Name}" : $"[{id}]";
                 }
             }
@@ -386,7 +387,7 @@ namespace Warehouse.App
         {
             try
             {
-                var e = _uow.EmployeeRepository.Get(id);
+                var e = _services.Employees.Get(id);
                 return e != null ? $"[{id}] {e.FirstName} {e.LastName}" : $"[{id}]";
             }
             catch { return $"[{id}]"; }

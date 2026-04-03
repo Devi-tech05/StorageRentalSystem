@@ -1,10 +1,10 @@
 using Microsoft.Data.SqlClient;
+using System.ComponentModel.Design;
+using Warehouse.App.Configuration;
 using Warehouse.App.Forms;
 using Warehouse.DTO.Users;
-using Warehouse.Repository.UnitOfWork;
-using Warehouse.Service.Services.Authorization;
-using Warehouse.Service.Services.Factory;
-using Warehouse.Test.Configuration;
+using Warehouse.Service;
+using Warehouse.Service.Factory;
 
 namespace Warehouse.App
 {
@@ -17,13 +17,12 @@ namespace Warehouse.App
             using var connection = new SqlConnection(ConfigurationManager.ConnectionString);
             connection.Open();
 
-            using var unitOfWork = new UnitOfWork(connection);
-            var serviceFactory = new ServiceFactory(unitOfWork);
+            var services = new AppServices(connection);
 
             UserDto? loggedInUser = null;
 
             DialogResult result;
-            using (var loginForm = new LoginForm(serviceFactory))
+            using (var loginForm = new LoginForm(services))
             {
                 result = loginForm.ShowDialog();
                 loggedInUser = loginForm.LoggedInUser;
@@ -31,7 +30,7 @@ namespace Warehouse.App
 
             if (result == DialogResult.OK)
             {
-                Application.Run(new CustomerManagementForm(loggedInUser!, unitOfWork, serviceFactory));
+                Application.Run(new CustomerManagementForm(loggedInUser!, services));
             }
         }
     }

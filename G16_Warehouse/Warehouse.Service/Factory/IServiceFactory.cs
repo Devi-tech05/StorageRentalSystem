@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Warehouse.Service.Services.Factory
+namespace Warehouse.Service.Factory
 {
     public interface IServiceFactory
     {

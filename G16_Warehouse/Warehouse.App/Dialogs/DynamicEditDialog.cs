@@ -14,9 +14,10 @@ namespace Warehouse.App
         private readonly Dictionary<string, Control> fieldControls = new();
         private readonly string[] hideFields;
         private readonly string[] readOnlyFields;
+        private readonly Dictionary<string, Func<(int id, string displayText)?>>? _pickers;
 
         public DynamicEditDialog(string title, object? existing, Type dtoType,
-            string[]? hideFields = null, string[]? readOnlyFields = null)
+            string[]? hideFields = null, string[]? readOnlyFields = null, Dictionary<string, Func<(int id, string displayText)?>>? pickers = null)
         {
             this.existingEntity = existing;
             this.entityType = existing?.GetType() ?? dtoType;
@@ -31,8 +32,10 @@ namespace Warehouse.App
             this.StartPosition = FormStartPosition.CenterParent;
             this.Font = new Font("Segoe UI", 9F);
             this.BackColor = Color.FromArgb(240, 240, 240);
+            _pickers = pickers;
 
             BuildUI();
+
         }
 
         private void BuildUI()
@@ -57,6 +60,10 @@ namespace Warehouse.App
             {
                 bool isId = prop.Name.EndsWith("Id") && prop.Name == entityType.Name.Replace("Dto", "") + "Id";
                 bool isReadOnly = this.readOnlyFields.Contains(prop.Name) || isId;
+
+                // Add-ის დროს primary ID საერთოდ არ ჩანდეს
+                if (isId && existingEntity == null)
+                    continue;
 
                 // Label
                 var label = new Label
@@ -114,15 +121,61 @@ namespace Warehouse.App
                 }
                 else if (propType == typeof(int) || propType == typeof(short) || propType == typeof(byte) || propType == typeof(long))
                 {
-                    var txt = new TextBox
+                    if (_pickers != null && _pickers.ContainsKey(prop.Name))
                     {
-                        Location = new Point(12, innerY),
-                        Size = new Size(maxWidth - 24, 24),
-                        Text = currentValue?.ToString() ?? "",
-                        ReadOnly = isReadOnly,
-                        BackColor = isReadOnly ? Color.FromArgb(245, 245, 245) : Color.White
-                    };
-                    control = txt;
+                        var pickerPanel = new Panel
+                        {
+                            Location = new Point(12, innerY),
+                            Size = new Size(maxWidth - 24, 26)
+                        };
+
+                        var btnPick = new Button
+                        {
+                            Text = "...",
+                            Size = new Size(30, 24),
+                            Dock = DockStyle.Right,
+                            Cursor = Cursors.Hand
+                        };
+                        btnPick.FlatAppearance.BorderSize = 0;
+                        btnPick.FlatAppearance.BorderColor = Color.FromArgb(180, 180, 180);
+
+                        var txt = new TextBox
+                        {
+                            Dock = DockStyle.Fill,
+                            Text = currentValue?.ToString() ?? "",
+                            ReadOnly = true,
+                            BackColor = Color.White,
+                            BorderStyle = BorderStyle.FixedSingle
+                        };
+
+                        var propName = prop.Name;
+                        btnPick.Click += (s, e) =>
+                        {
+                            var result = _pickers[propName]();
+                            if (result != null)
+                            {
+                                txt.Tag = result.Value.id;
+                                txt.Text = result.Value.displayText;
+                            }
+                        };
+
+                        pickerPanel.Controls.Add(txt);
+                        pickerPanel.Controls.Add(btnPick);
+                        grp.Controls.Add(pickerPanel);
+                        control = txt;
+                    }
+                    else
+                    {
+                        var txt = new TextBox
+                        {
+                            Location = new Point(12, innerY),
+                            Size = new Size(maxWidth - 24, 24),
+                            Text = currentValue?.ToString() ?? "",
+                            ReadOnly = isReadOnly,
+                            BackColor = isReadOnly ? Color.FromArgb(245, 245, 245) : Color.White
+                        };
+                        control = txt;
+                    }
                 }
                 else // string
                 {
@@ -141,7 +194,8 @@ namespace Warehouse.App
                     if (isDescription) innerY += 26; // extra height
                 }
 
-                grp.Controls.Add(control);
+                if (control.Parent == null) // picker-ის შემთხვევაში უკვე panel-შია
+                    grp.Controls.Add(control);
                 fieldControls[prop.Name] = control;
                 innerY += 32;
             }
@@ -209,6 +263,11 @@ namespace Warehouse.App
                 }
                 else if (control is TextBox txt)
                 {
+                    // Picker-ის TextBox-ში Tag-ში ID ინახება
+                    if (txt.Tag != null && _pickers != null && _pickers.ContainsKey(prop.Name))
+                    {
+                        value = Convert.ChangeType(txt.Tag, propType);
+                    }
                     if (propType == typeof(int))
                         value = int.TryParse(txt.Text, out var i) ? i : 0;
                     else if (propType == typeof(short))

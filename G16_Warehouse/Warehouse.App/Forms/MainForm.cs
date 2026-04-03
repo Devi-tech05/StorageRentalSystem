@@ -1,5 +1,4 @@
 using Warehouse.DTO.Users;
-using Warehouse.Repository.UnitOfWork;
 using WarehouseCRM;
 
 namespace Warehouse.App
@@ -7,12 +6,10 @@ namespace Warehouse.App
     public partial class MainForm : Form
     {
         private readonly UserDto _currentUser;
-        private readonly IUnitOfWork _unitOfWork;
 
-        public MainForm(UserDto currentUser, IUnitOfWork unitOfWork)
+        public MainForm(UserDto currentUser)
         {
             _currentUser = currentUser;
-            _unitOfWork = unitOfWork;
             InitializeComponent();
             logoutToolStripMenuItem.Image = SystemIcons.Shield.ToBitmap();
             editToolStripMenuItem.Image = SystemIcons.Question.ToBitmap();

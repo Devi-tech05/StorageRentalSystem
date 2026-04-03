@@ -21,9 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Warehouse.Repository\Warehouse.Repository.csproj" />
-  </ItemGroup>
-
+	  <ProjectReference Include="..\Warehouse.Repository\Warehouse.Repository.csproj" PrivateAssets="all"/>  </ItemGroup>
   <ItemGroup>
     <Using Include="NUnit.Framework" />
   </ItemGroup>

@@ -1,6 +1,6 @@
 ﻿using Warehouse.Repository.UnitOfWork;
 
-namespace Warehouse.Service.Services.Factory
+namespace Warehouse.Service.Factory
 {
     public class ServiceFactory : IServiceFactory
     {

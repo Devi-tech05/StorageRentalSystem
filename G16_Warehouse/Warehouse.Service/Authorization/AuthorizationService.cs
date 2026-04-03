@@ -2,7 +2,7 @@
 using Warehouse.Repository.UnitOfWork;
 using Warehouse.Service.Abstracts;
 
-namespace Warehouse.Service.Services.Authorization
+namespace Warehouse.Service.Authorization
 {
     internal class AuthorizationService : IAuthorizationService
     {

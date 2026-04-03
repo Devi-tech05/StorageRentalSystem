@@ -7,10 +7,10 @@ using Warehouse.DTO.Lookups;
 using Warehouse.DTO.Products;
 using Warehouse.DTO.Storage;
 using Warehouse.DTO.Users;
-using Warehouse.Repository.UnitOfWork;
+using Warehouse.Service;
 using Warehouse.Service.Abstracts;
-using Warehouse.Service.Services.Contracts;
-using Warehouse.Service.Services.Factory;
+using Warehouse.Service.Contracts;
+using Warehouse.Service.Factory;
 
 namespace Warehouse.App.Forms
 {
@@ -18,9 +18,8 @@ namespace Warehouse.App.Forms
     {
         #region Fields
 
-        private readonly IUnitOfWork _uow;
         private readonly UserDto _currentUser;
-        private readonly IServiceFactory _serviceFactory;
+        private readonly AppServices _services;
 
         private string currentSection = "customers";
 
@@ -41,11 +40,10 @@ namespace Warehouse.App.Forms
 
         #region Constructor
 
-        public CustomerManagementForm(UserDto currentUser, IUnitOfWork uow, IServiceFactory serviceFactory)
+        public CustomerManagementForm(UserDto currentUser, AppServices service)
         {
-            _uow = uow;
             _currentUser = currentUser;
-            _serviceFactory = serviceFactory;
+            _services = service;
             InitializeForm();
             BuildMenuStrip();
             BuildToolStrip();
@@ -383,44 +381,18 @@ namespace Warehouse.App.Forms
             {
                 switch (section)
                 {
-                    case "customers":
-                        LoadCustomersGrid(search, tabIdx);
-                        break;
-                    case "contracts":
-                        LoadContractsGrid(search, tabIdx);
-                        break;
-                    case "regions":
-                        var regions = _uow.RegionRepository.Load(r => r.IsDeleted == false).ToList();
-                        LoadGrid(regions, search, new[] { "UpdateDate" });
-                        break;
-                    case "cities":
-                        var cities = _uow.CityRepository.Load(c => c.IsDeleted == false).ToList();
-                        LoadGrid(cities, search, new[] { "UpdateDate" });
-                        break;
-                    case "roles":
-                        var roles = _uow.RoleRepository.Load(r => r.IsDeleted == false).ToList();
-                        LoadGrid(roles, search, new[] { "UpdateDate" });
-                        break;
-                    case "products":
-                        var products = _uow.ProductRepository.Load(p => p.IsDeleted == false).ToList();
-                        LoadGrid(products, search, new[] { "UpdateDate", "Description" });
-                        break;
-                    case "employees":
-                        var employees = _uow.EmployeeRepository.Load(e => e.IsDeleted == false).ToList();
-                        LoadGrid(employees, search, new[] { "UpdateDate" });
-                        break;
-                    case "categories":
-                        var categories = _uow.CategoryRepository.Load(c => c.IsDeleted == false).ToList();
-                        LoadGrid(categories, search, new[] { "UpdateDate" });
-                        break;
-                    case "permissions":
-                        var permissions = _uow.PermissionRepository.Load(p => p.IsDeleted == false).ToList();
-                        LoadGrid(permissions, search, new[] { "UpdateDate" });
-                        break;
-                    case "storages":
-                        LoadStoragesGrid(search, tabIdx);
-                        break;
+                    case "customers": LoadCustomersGrid(search, tabIdx); break;
+                    case "contracts": LoadContractsGrid(search, tabIdx); break;
+                    case "storages": LoadStoragesGrid(search, tabIdx); break;
+                    case "regions": LoadGrid(_services.Regions.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
+                    case "cities": LoadGrid(_services.Regions.GetAllCities(), search); break;
+                    case "employees": LoadGrid(_services.Employees.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
+                    case "categories": LoadGrid(_services.Categories.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
+                    case "roles": LoadGrid(_services.Roles.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
+                    case "products": LoadGrid(_services.Products.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
+                    case "permissions": LoadGrid(_services.Permissions.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
                 }
+
                 statusConnection.Text = "● Connected";
                 statusConnection.ForeColor = Color.FromArgb(39, 174, 96);
             }
@@ -450,9 +422,8 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Add("CreateDate", "Created");
             if (_currentUser.Username == "admin") dataGrid.Columns.Add("Status", "Status");
 
-            var customers = _currentUser.Username != "admin"
-                ? _uow.CustomerRepository.Load(c => c.IsDeleted == false).ToList()
-                : _uow.CustomerRepository.Load(c => c.CustomerId > 0).ToList();
+            bool isAdmin = _currentUser.Username == "admin";
+            var customers = _services.Customers.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false).ToList();
 
             if (tabIdx == 1) customers = customers.Where(c => !c.CustomerType).ToList();
             if (tabIdx == 2) customers = customers.Where(c => c.CustomerType).ToList();
@@ -463,12 +434,12 @@ namespace Warehouse.App.Forms
 
                 if (!c.CustomerType)
                 {
-                    var p = _uow.PhysicalCustomerRepository.Get(c.CustomerId ?? 0);
+                    var p = _services.Customers.GetPhysical(c.CustomerId ?? 0);
                     if (p != null) { name = $"{p.FirstName} {p.LastName}"; idNumber = p.PersonalId; }
                 }
                 else
                 {
-                    var l = _uow.LegalCustomerRepository.Get(c.CustomerId ?? 0);
+                    var l = _services.Customers.GetLegal(c.CustomerId ?? 0);
                     if (l != null) { name = l.Name; }
                 }
 
@@ -497,7 +468,7 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Add("Status", "Status");
             dataGrid.Columns.Add("CreateDate", "Created");
 
-            var contracts = _uow.ContractRepository.Load(c => c.CustomerId > 0).ToList();
+            var contracts = _services.Contracts.GetAll(d => d.ContractId > 0).ToList();
 
             if (tabIdx == 1) contracts = contracts.Where(c => c.ContractStatus == 1).ToList();
             if (tabIdx == 2) contracts = contracts.Where(c => c.ContractStatus == 2).ToList();
@@ -526,7 +497,7 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Add("Price", "Price");
             dataGrid.Columns.Add("CreateDate", "Created");
 
-            var storages = _uow.StorageRepository.Load(s => s.IsDeleted == false).ToList();
+            var storages = _services.Storages.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false).ToList();
 
             if (tabIdx == 1) storages = storages.Where(s => s.Status == 1).ToList();
             if (tabIdx == 2) storages = storages.Where(s => s.Status == 2).ToList();
@@ -537,7 +508,7 @@ namespace Warehouse.App.Forms
                 string statusName = s.Status switch { 1 => "Available", 2 => "Rented", 3 => "Maintenance", _ => "Unknown" };
 
                 string cityName = "";
-                try { var city = _uow.CityRepository.Get(s.CityId); cityName = city?.Name ?? s.CityId.ToString(); }
+                try {var city = _services.Regions.GetCity(s.CityId);}
                 catch { cityName = s.CityId.ToString(); }
 
                 if (!string.IsNullOrEmpty(search) &&
@@ -595,37 +566,35 @@ namespace Warehouse.App.Forms
                 {
                     case "customers": AddCustomer(); break;
                     case "contracts": AddContract(); break;
+                    case "storages":
+                        GenericAdd<StorageDto>("storages", "Storage", e => _services.Storages.Insert(e),
+                        () => new StorageDto()); break;
                     case "regions":
-                        GenericAdd<RegionDto>("regions", "Region", e => _uow.RegionRepository.Insert(e),
+                        GenericAdd<RegionDto>("regions", "Region", e => _services.Regions.Insert(e),
                         () => new RegionDto()); break;
                     case "cities":
-                        GenericAdd<CityDto>("cities", "City", e => _uow.CityRepository.Insert(e),
+                        GenericAdd<CityDto>("cities", "City", e => _services.Cities.Insert(e),
                         () => new CityDto()); break;
-                    case "roles":
-                        GenericAdd<RoleDto>("roles", "Role", e => _uow.RoleRepository.Insert(e),
-                        () => new RoleDto()); break;
-                    case "employees":
-                        GenericAdd<EmployeeDto>("employees", "Employee", e => _uow.EmployeeRepository.Insert(e),
-                        () => new EmployeeDto()
-                        {
-                            PersonalId = "",
-                            FirstName = "",
-                            LastName = "",
-                            Phone = "",
-                            Email = ""
-                        }); break;
-                    case "products":
-                        GenericAdd<ProductDto>("products", "Product", e => _uow.ProductRepository.Insert(e),
-                        () => new ProductDto()); break;
-                    case "storages":
-                        GenericAdd<StorageDto>("storages", "Storage", e => _uow.StorageRepository.Insert(e),
-                        () => new StorageDto()); break;
-                    case "categories":
-                        GenericAdd<CategoryDto>("categories", "Category", e => _uow.CategoryRepository.Insert(e),
-                        () => new CategoryDto()); break;
-                    case "permissions":
-                        GenericAdd<PermissionDto>("permissions", "Permission", e => _uow.PermissionRepository.Insert(e),
-                        () => new PermissionDto()); break;
+                    case "employees": GenericAdd<EmployeeDto>("employees", "Employee", e => _services.Employees.Insert(e),
+                    () => new
+                    EmployeeDto()
+                    {
+                        PersonalId= "",
+                        FirstName = "",
+                        LastName= "",
+                        Phone= "",
+                        Email= ""
+
+                    }); break;
+                    case "categories": GenericAdd<CategoryDto>("categories", "Category", e => _services.Categories.Insert(e),
+                    () => new CategoryDto()); break;
+                    case "permissions": GenericAdd<PermissionDto>("permissions", "Permission", e => _services.Permissions.Insert(e),
+                    () => new PermissionDto()); break;
+                    case "roles": GenericAdd<RoleDto>("roles", "Role", e => _services.Roles.Insert(e),
+                    () => new RoleDto()); break;
+                    case "products": GenericAdd<ProductDto>("products", "Product", e => _services.Products.Insert(e),
+                    () => new ProductDto()); break;
+
                 }
             }
             catch (Exception ex) { MessageBox.Show($"Error: {ex.Message}"); }
@@ -633,45 +602,24 @@ namespace Warehouse.App.Forms
 
         private void AddCustomer()
         {
-            var service = _serviceFactory.GetOrCreate<ICustomerService>();
             using var dlg = new CustomerFormDialog(null, null, null);
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
-            _uow.BeginTransaction();
-            try
-            {
-                var customer = new CustomerDto
-                {
-                    CustomerType = dlg.IsLegal,
-                    Phone = dlg.PhoneValue,
-                    Email = dlg.EmailValue
-                };
+            var customer = new CustomerDto { CustomerType = dlg.IsLegal, Phone = dlg.PhoneValue, Email = dlg.EmailValue };
 
-                var newId = service.AddCustomer(customer);
+            var physical = !dlg.IsLegal ? new PhysicalCustomerDto
+                { FirstName = dlg.FirstNameValue, LastName = dlg.LastNameValue, PersonalId = dlg.PersonalIdValue } : null;
 
-                if (!dlg.IsLegal)
-                {
-                    var physical = new PhysicalCustomerDto
-                    { CustomerId = newId, FirstName = dlg.FirstNameValue, LastName = dlg.LastNameValue, PersonalId = dlg.PersonalIdValue };
-                    service.AddPhysicalCustomer(physical);
-                }
-                else
-                {
-                    var legal = new LegalCustomerDto
-                    { CustomerId = newId, Name = dlg.CompanyNameValue, Address = dlg.AddressValue };
-                    service.AddLegalCustomer(legal);
-                }
+            var legal = dlg.IsLegal ? new LegalCustomerDto
+                { Name = dlg.CompanyNameValue, Address = dlg.AddressValue } : null;
 
-                _uow.CommitTransaction();
-                LoadGridForSection("customers");
-            }
-            catch { _uow.RollbackTransaction(); throw; }
+            _services.Customers.RegisterCustomer(customer, physical, legal);
+            LoadGridForSection("customers");
         }
 
         private void AddContract()
         {
-            var service = _serviceFactory.GetOrCreate<IContractService>();
-            using var dlg = new ContractFormDialog(null, _uow);
+            using var dlg = new ContractFormDialog(null, _services, _currentUser.Username);
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
             try
@@ -691,7 +639,7 @@ namespace Warehouse.App.Forms
                     Quantity = d.Quantity
                 }).ToList();
 
-                service.CreateContract(contract, details);
+                _services.Contracts.CreateContract(contract, details);
                 LoadGridForSection("contracts");
             }
             catch (Exception ex)
@@ -699,6 +647,7 @@ namespace Warehouse.App.Forms
                 MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
 
         #endregion
 
@@ -712,90 +661,47 @@ namespace Warehouse.App.Forms
             switch (currentSection)
             {
                 case "customers": EditCustomer(id); break;
-                case "contracts": EditContract(id); break;
-                case "regions":
-                    GenericEdit("regions", "Region", i => _uow.RegionRepository.Get(i), e => _uow.RegionRepository.Update(e)); break;
-                case "cities":
-                    GenericEdit("cities", "City", i => _uow.CityRepository.Get(i), e => _uow.CityRepository.Update(e)); break;
-                case "roles":
-                    GenericEdit("roles", "Role", i => _uow.RoleRepository.Get(i), e => _uow.RoleRepository.Update(e)); break;
-                case "employees":
-                    GenericEdit("employees", "Employee", i => _uow.EmployeeRepository.Get(i), e => _uow.EmployeeRepository.Update(e)); break;
-                case "products":
-                    GenericEdit("products", "Product", i => _uow.ProductRepository.Get(i), e => _uow.ProductRepository.Update(e)); break;
-                case "storages":
-                    GenericEdit("storages", "Storage", i => _uow.StorageRepository.Get(i), e => _uow.StorageRepository.Update(e)); break;
-                case "categories":
-                    GenericEdit("categories", "Category", i => _uow.CategoryRepository.Get(i), e => _uow.CategoryRepository.Update(e)); break;
-                case "permissions":
-                    GenericEdit("permissions", "Permission", i => _uow.PermissionRepository.Get(i), e => _uow.PermissionRepository.Update(e)); break;
+                case "regions": GenericEdit("regions", "Region", i => _services.Regions.Get(i), e => _services.Regions.Update(e)); break;
+                case "cities": GenericEdit("cities", "City", i => _services.Regions.GetCity(i), e => _services.Cities.Update(e)); break;
+                case "storages": GenericEdit("storages", "Storage", i => _services.Storages.Get(i), e => _services.Storages.Update(e)); break;
+                case "employees": GenericEdit("employees", "Employee", i => _services.Employees.Get(i), e => _services.Employees.Update(e)); break;
+                case "categories": GenericEdit("categories", "Category", i => _services.Categories.Get(i), e => _services.Categories.Update(e)); break;
+                case "permissions": GenericEdit("permissions", "Permission", i => _services.Permissions.Get(i), e => _services.Permissions.Update(e)); break;
+                case "roles": GenericEdit("roles", "Role", i => _services.Roles.Get(i), e => _services.Roles.Update(e)); break;
+                case "products": GenericEdit("products", "Product", i => _services.Products.Get(i), e => _services.Products.Update(e)); break;
+
             }
         }
 
         private void EditCustomer(int id)
         {
-            var customer = _uow.CustomerRepository.Get(id);
+            var customer = _services.Customers.Get(id);
             if (customer == null) return;
 
-            PhysicalCustomerDto? physical = !customer.CustomerType ? _uow.PhysicalCustomerRepository.Get(id) : null;
-            LegalCustomerDto? legal = customer.CustomerType ? _uow.LegalCustomerRepository.Get(id) : null;
+            PhysicalCustomerDto? physical = !customer.CustomerType ? _services.PhysicalCustomers.Get(id) : null;
+            LegalCustomerDto? legal = customer.CustomerType ? _services.LegalCustomers.Get(id) : null;
 
             using var dlg = new CustomerFormDialog(customer, physical, legal);
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
-            _uow.BeginTransaction();
-            try
+            var physicalToUpdate = !dlg.IsLegal ? new PhysicalCustomerDto
             {
-                customer.CustomerType = dlg.IsLegal;
-                customer.Phone = dlg.PhoneValue;
-                customer.Email = dlg.EmailValue;
-                _uow.CustomerRepository.Update(customer);
+                CustomerId = id,
+                FirstName = dlg.FirstNameValue,
+                LastName = dlg.LastNameValue,
+                PersonalId = dlg.PersonalIdValue
+            } : null;
 
-                if (!dlg.IsLegal && physical != null)
-                {
-                    physical.FirstName = dlg.FirstNameValue;
-                    physical.LastName = dlg.LastNameValue;
-                    physical.PersonalId = dlg.PersonalIdValue;
-                    _uow.PhysicalCustomerRepository.Update(physical);
-                }
-                else if (dlg.IsLegal && legal != null)
-                {
-                    legal.Name = dlg.CompanyNameValue;
-                    legal.Address = dlg.AddressValue;
-                    _uow.LegalCustomerRepository.Update(legal);
-                }
-
-                _uow.CommitTransaction();
-                LoadGridForSection("customers");
-            }
-            catch
+            var legalToUpdate = dlg.IsLegal ? new LegalCustomerDto
             {
-                _uow.RollbackTransaction();
-                MessageBox.Show($"Error: An error occurred while updating the customer.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
+                CustomerId = id,
+                Name = dlg.CompanyNameValue,
+                Address = dlg.AddressValue
+            } : null;
 
-        private void EditContract(int id)
-        {
-            var service = _serviceFactory.GetOrCreate<IContractService>();
-            var contract = _uow.ContractRepository.Get(id);
-            if (contract == null) return;
+            _services.Customers.UpdateCustomer(customer, physical, legal);
 
-            using var dlg = new ContractFormDialog(contract, _uow);
-            if (dlg.ShowDialog(this) != DialogResult.OK) return;
-
-            try
-            {
-                contract.CustomerId = dlg.CustomerIdValue;
-                contract.EmployeeId = dlg.EmployeeIdValue;
-                contract.ContractStatus = dlg.StatusValue;
-                service.UpdateContract(contract);
-                LoadGridForSection("contracts");
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            LoadGridForSection("customers");
         }
 
         #endregion
@@ -813,16 +719,15 @@ namespace Warehouse.App.Forms
             {
                 switch (currentSection)
                 {
-                    case "customers": _uow.CustomerRepository.Delete(id); break;
-                    case "contracts": _uow.ContractRepository.Delete(id); break;
-                    case "regions": _uow.RegionRepository.Delete(id); break;
-                    case "cities": _uow.CityRepository.Delete(id); break;
-                    case "roles": _uow.RoleRepository.Delete(id); break;
-                    case "products": _uow.ProductRepository.Delete(id); break;
-                    case "employees": _uow.EmployeeRepository.Delete(id); break;
-                    case "categories": _uow.CategoryRepository.Delete(id); break;
-                    case "permissions": _uow.PermissionRepository.Delete(id); break;
-                    case "storages": _uow.StorageRepository.Delete(id); break;
+                    case "customers": _services.Customers.Delete(id); break;
+                    case "storages": _services.Storages.Delete(id); break;
+                    case "regions": _services.Regions.Delete(id); break;
+                    case "cities": _services.Cities.Delete(id); break;  
+                    case "employees": _services.Employees.Delete(id); break;    
+                    case "categories": _services.Categories.Delete(id); break;
+                    case "permissions": _services.Permissions.Delete(id); break;
+                    case "roles": _services.Roles.Delete(id); break;
+                    case "products": _services.Products.Delete(id); break;
                 }
                 LoadGridForSection(currentSection);
             }
@@ -831,43 +736,107 @@ namespace Warehouse.App.Forms
 
         #endregion
 
+        #region Pickers
+
+        private Dictionary<string, Func<(int id, string displayText)?>> GetPickersForSection(string section)
+        {
+            var pickers = new Dictionary<string, Func<(int id, string displayText)?>>();
+
+            switch (section)
+            {
+                case "products":
+                    pickers["CategoryId"] = () =>
+                    {
+                        var categories = _services.Categories.GetAll(c => c.CategoryId > 0).ToList();
+                        var displayList = categories.Select(c => (object)new
+                        {
+                            CategoryId = c.CategoryId ?? 0,
+                            Name = c.CategoryName
+                        }).ToList();
+                        using var picker = new SearchPickerDialog("Select Category", displayList, "CategoryId");
+                        return picker.ShowDialog(this) == DialogResult.OK
+                            ? (picker.SelectedId, ((dynamic)picker.SelectedItem!).Name)
+                            : null;
+                    };
+                    break;
+
+                case "cities":
+                    pickers["RegionId"] = () =>
+                    {
+                        var regions = _services.Regions.GetAll(r => r.RegionId > 0).ToList();
+                        var displayList = regions.Select(r => (object)new
+                        {
+                            RegionId = r.RegionId ?? 0,
+                            Name = r.Name
+                        }).ToList();
+                        using var picker = new SearchPickerDialog("Select Region", displayList, "RegionId");
+                        return picker.ShowDialog(this) == DialogResult.OK
+                            ? (picker.SelectedId, ((dynamic)picker.SelectedItem!).Name)
+                            : null;
+                    };
+                    break;
+
+                case "storages":
+                    pickers["CityId"] = () =>
+                    {
+                        var cities = _services.Cities.GetAll(c => c.CityId > 0).ToList();
+                        var displayList = cities.Select(c => (object)new
+                        {
+                            CityId = c.CityId ?? 0,
+                            Name = c.Name
+                        }).ToList();
+                        using var picker = new SearchPickerDialog("Select City", displayList, "CityId");
+                        return picker.ShowDialog(this) == DialogResult.OK
+                            ? (picker.SelectedId, ((dynamic)picker.SelectedItem!).Name)
+                            : null;
+                    };
+                    break;
+            }
+
+            return pickers;
+        }
+
+        #endregion
+
         #region Generic Add / Edit Helpers
 
         private void GenericEdit<T>(string section, string entityName, Func<int, T?> getter, Action<T> updater) where T : class
         {
-            if (dataGrid.SelectedRows.Count == 0) return;
+            if (dataGrid.SelectedRows.Count == 0) 
+                return;
+
             int id = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
-
             var entity = getter(id);
-            if (entity == null) return;
 
-            using var dlg = new DynamicEditDialog(entityName, entity, typeof(T));
-            if (dlg.ShowDialog(this) != DialogResult.OK) return;
+            if (entity == null) 
+                return;
+            var pickers = GetPickersForSection(section);
 
-            try
-            {
-                dlg.ApplyTo(entity);
-                updater(entity);
-                LoadGridForSection(section);
-            }
+            using var dlg = new DynamicEditDialog(entityName, entity, typeof(T), pickers: pickers);
+
+            if (dlg.ShowDialog(this) != DialogResult.OK) 
+                return;
+
+            try { dlg.ApplyTo(entity); updater(entity); LoadGridForSection(section); }
+
             catch (Exception ex) { MessageBox.Show($"Error: {ex.Message}"); }
         }
 
         private void GenericAdd<T>(string section, string entityName, Action<T> inserter, Func<T> createInstance) where T : class
         {
-            using var dlg = new DynamicEditDialog(entityName, null, typeof(T));
+            var pickers = GetPickersForSection(section);
+
+            using var dlg = new DynamicEditDialog(entityName, null, typeof(T), pickers: pickers);
+
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
-            try
-            {
-                var entity = createInstance();
-                dlg.ApplyTo(entity);
-                inserter(entity);
-                LoadGridForSection(section);
-            }
+            try { var entity = createInstance(); dlg.ApplyTo(entity); inserter(entity); LoadGridForSection(section); }
+
             catch (Exception ex) { MessageBox.Show($"Error: {ex.Message}"); }
         }
+
 
         #endregion
     }
 }
+

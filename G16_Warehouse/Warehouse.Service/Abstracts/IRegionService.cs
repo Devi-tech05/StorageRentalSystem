@@ -2,14 +2,8 @@
 
 namespace Warehouse.Service.Abstracts;
 
-public interface IRegionService
+public interface IRegionService : ICrudService<RegionDto>
 {
-    int Insert(RegionDto dto);
-    void Update(RegionDto dto);
-    void Delete(int regionId);
-    int InsertCity(CityDto dto);
-    void UpdateCity(CityDto dto);
-    void DeleteCity(int cityId);
-    void AssignCityToRegion(int cityId, int regionId);
-    IEnumerable<CityDto> GetCities(int regionId);
+    CityDto? GetCity(int cityId);
+    IEnumerable<CityDto> GetAllCities();
 }

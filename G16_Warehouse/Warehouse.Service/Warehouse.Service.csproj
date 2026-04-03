@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Warehouse.DTO\Warehouse.DTO.csproj" />
-    <ProjectReference Include="..\Warehouse.Repository\Warehouse.Repository.csproj" />
-  </ItemGroup>
+    <ProjectReference Include="..\Warehouse.Repository\Warehouse.Repository.csproj" />  </ItemGroup>
 
 </Project>

@@ -8,13 +8,13 @@ using Warehouse.DTO.Storage;
 using Warehouse.Repository.UnitOfWork;
 using Warehouse.Service.Abstracts;
 
-namespace Warehouse.Service.Services.Contracts
+namespace Warehouse.Service.Contracts
 {
-    internal class ContractService : IContractService
+    internal class ContractService : CrudService<ContractDto>, IContractService
     {
         private readonly IUnitOfWork _uow;
 
-        public ContractService(IUnitOfWork uow)
+        public ContractService(IUnitOfWork uow) : base(uow.ContractRepository)
         {
             _uow = uow;
         }
