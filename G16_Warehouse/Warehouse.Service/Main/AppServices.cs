@@ -27,6 +27,7 @@ namespace Warehouse.Service
         private readonly Lazy<IPermissionService> _permissions;
         private readonly Lazy<IRegionService> _regions;
         private readonly Lazy<IRoleService> _roles;
+        private readonly Lazy<IUserService> _users;
 
         // CRUD services
         private readonly Lazy<ICrudService<CityDto>> _cities;
@@ -39,7 +40,6 @@ namespace Warehouse.Service
         private readonly Lazy<ICrudService<ContractDetailDto>> _contractDetails;
         private readonly Lazy<ICrudService<LegalCustomerDto>> _legalCustomers;
         private readonly Lazy<ICrudService<PhysicalCustomerDto>> _physicalCustomers;
-        private readonly Lazy<ICrudService<UserDto>> _users;
 
         // Special service properties
         public ICustomerService Customers => _customers.Value;
@@ -49,6 +49,7 @@ namespace Warehouse.Service
         public IPermissionService Permissions => _permissions.Value;
         public IRoleService Roles => _roles.Value;
         public IRegionService Regions => _regions.Value;
+        public IUserService Users => _users.Value;
 
         // CRUD service properties
         public ICrudService<CityDto> Cities => _cities.Value;
@@ -61,7 +62,6 @@ namespace Warehouse.Service
         public ICrudService<ContractDetailDto> ContractDetails => _contractDetails.Value;
         public ICrudService<LegalCustomerDto> LegalCustomers => _legalCustomers.Value;
         public ICrudService<PhysicalCustomerDto> PhysicalCustomers => _physicalCustomers.Value;
-        public ICrudService<UserDto> Users => _users.Value;
 
         public AppServices(DbConnection connection)
         {
@@ -75,6 +75,7 @@ namespace Warehouse.Service
             _regions = new Lazy<IRegionService>(() => new RegionService(uow));
             _roles = new Lazy<IRoleService>(() => new RoleService(uow));
             _permissions = new Lazy<IPermissionService>(() => new PermissionService(uow));
+            _users = new Lazy<IUserService>(() => new UserService(uow));
 
             // CRUD services
             _cities = new Lazy<ICrudService<CityDto>>(() => new CrudService<CityDto>(uow.CityRepository));
@@ -87,7 +88,6 @@ namespace Warehouse.Service
             _contractDetails = new Lazy<ICrudService<ContractDetailDto>>(() => new CrudService<ContractDetailDto>(uow.ContractDetailRepository));
             _legalCustomers = new Lazy<ICrudService<LegalCustomerDto>>(() => new CrudService<LegalCustomerDto>(uow.LegalCustomerRepository));
             _physicalCustomers = new Lazy<ICrudService<PhysicalCustomerDto>>(() => new CrudService<PhysicalCustomerDto>(uow.PhysicalCustomerRepository));
-            _users = new Lazy<ICrudService<UserDto>>(() => new CrudService<UserDto>(uow.UserRepository));
         }
     }
 }

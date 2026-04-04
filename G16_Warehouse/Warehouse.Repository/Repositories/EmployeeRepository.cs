@@ -17,7 +17,7 @@ internal class EmployeeRepository(DbConnection connection, Func<DbTransaction?> 
         ArgumentNullException.ThrowIfNull(entity);
 
         var parameters = new DynamicParameters();
-        parameters.Add("@EmployeeId", entity.EmployeeId, DbType.String, direction: ParameterDirection.InputOutput);
+        parameters.Add("@EmployeeId", entity.EmployeeId, DbType.Int32, direction: ParameterDirection.InputOutput);
         parameters.Add("@PersonalId", entity.PersonalId, DbType.String);
         parameters.Add("@FirstName", entity.FirstName, DbType.String);
         parameters.Add("@LastName", entity.LastName, DbType.String);
@@ -25,7 +25,7 @@ internal class EmployeeRepository(DbConnection connection, Func<DbTransaction?> 
         parameters.Add("@Email", entity.Email, DbType.String);
 
         _connection!.Execute(
-            "udp_InsertUser",
+            "udp_InsertEmployee",
             parameters,
             transaction: _transactionProvider(),
             commandType: CommandType.StoredProcedure);

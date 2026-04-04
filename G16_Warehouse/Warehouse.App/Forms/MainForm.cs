@@ -1,5 +1,4 @@
 using Warehouse.DTO.Users;
-using WarehouseCRM;
 
 namespace Warehouse.App
 {

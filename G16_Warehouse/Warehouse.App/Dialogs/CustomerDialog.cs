@@ -2,13 +2,13 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
-using WarehouseCRM;
+using Warehouse.DTO.Customers;
 
 namespace Warehouse.App.Dialogs
 {
     public class CustomerDialog : Form
     {
-        private Customer existingCustomer;
+        private ConcreteCustomerDto existingCustomer;
         private ComboBox cmbType;
         private TextBox txtFirstName, txtLastName, txtPersonalId;
         private TextBox txtCompanyName, txtTaxId, txtLegalAddress;
@@ -17,7 +17,7 @@ namespace Warehouse.App.Dialogs
         private Label lblAvatar;
         private Label lblTitle, lblSubtitle;
 
-        public CustomerDialog(Customer customer)
+        public CustomerDialog(ConcreteCustomerDto customer)
         {
             existingCustomer = customer;
             InitializeDialog();
@@ -255,9 +255,9 @@ namespace Warehouse.App.Dialogs
             txtEmail.Text = existingCustomer.Email;
         }
 
-        public Customer GetCustomer()
+        public ConcreteCustomerDto GetCustomer()
         {
-            var c = new Customer();
+            var c = new ConcreteCustomerDto();
             if (cmbType.SelectedIndex == 0) // Physical
             {
                 c.Type = CustomerType.Physical;

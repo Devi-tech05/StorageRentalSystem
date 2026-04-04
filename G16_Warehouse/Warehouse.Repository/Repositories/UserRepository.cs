@@ -11,6 +11,22 @@ internal class UserRepository(DbConnection connection, Func<DbTransaction?> tran
     private readonly DbConnection _connection = connection;
     private readonly Func<DbTransaction?> _transaction = transaction;
 
+    public override int Insert(UserDto entity)
+    {
+        var parameters = new DynamicParameters();
+        parameters.Add("@EmployeeId", entity.EmployeeId, dbType: DbType.Int32, direction: ParameterDirection.InputOutput);
+        parameters.Add("@Username", entity.Username, dbType: DbType.String);
+        parameters.Add("@Password", entity.Password, dbType: DbType.Binary);
+
+        _connection!.Execute(
+            "udp_InsertUser",
+            parameters,
+            transaction: _transaction(),
+            commandType: CommandType.StoredProcedure);
+
+        return parameters.Get<int>("@EmployeeId");
+    }
+
     public UserDto? Login(string username, string password) 
     {
         var parameters = new DynamicParameters();

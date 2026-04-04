@@ -1,6 +1,6 @@
 using System;
 
-namespace WarehouseCRM
+namespace Warehouse.DTO.Customers
 {
     public enum CustomerType
     {
@@ -14,7 +14,7 @@ namespace WarehouseCRM
         Deleted
     }
 
-    public class Customer
+    public class ConcreteCustomerDto
     {
         public int Id { get; set; }
         public string Name { get; set; }
@@ -25,9 +25,7 @@ namespace WarehouseCRM
         public DateTime Created { get; set; }
         public CustomerStatus Status { get; set; }
 
-        public Customer() { }
-
-        public Customer(int id, string name, CustomerType type, string phone, string email, string personalId, DateTime created, CustomerStatus status)
+        public ConcreteCustomerDto(int id, string name, CustomerType type, string phone, string email, string personalId, DateTime created, CustomerStatus status)
         {
             Id = id;
             Name = name;
@@ -38,6 +36,8 @@ namespace WarehouseCRM
             Created = created;
             Status = status;
         }
+
+        public ConcreteCustomerDto() { }
 
         public string GetInitials()
         {
