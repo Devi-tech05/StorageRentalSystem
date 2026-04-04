@@ -11,6 +11,7 @@ using Warehouse.Service;
 using Warehouse.Service.Abstracts;
 using Warehouse.Service.Contracts;
 using Warehouse.Service.Factory;
+using Warehouse.Service.Main;
 
 namespace Warehouse.App.Forms
 {

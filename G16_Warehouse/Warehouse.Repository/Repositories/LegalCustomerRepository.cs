@@ -2,7 +2,6 @@
 using System.Data;
 using System.Data.Common;
 using Warehouse.DTO.Customer;
-using Warehouse.Extension.Attributes;
 using Warehouse.Repository.Interfaces;
 
 namespace Warehouse.Repository.Repositories;

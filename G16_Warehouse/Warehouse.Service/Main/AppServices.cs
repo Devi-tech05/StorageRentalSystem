@@ -15,7 +15,7 @@ using Warehouse.Service.Regions;
 using Warehouse.Service.Storages;
 using Warehouse.Service.Users;
 
-namespace Warehouse.Service
+namespace Warehouse.Service.Main
 {
     public class AppServices
     {

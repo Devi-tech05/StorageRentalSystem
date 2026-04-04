@@ -1,4 +1,3 @@
-using System.Linq;
 using Warehouse.DTO.Products;
 
 namespace Warehouse.Test.Repositories;

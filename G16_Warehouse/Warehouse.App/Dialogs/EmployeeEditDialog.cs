@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using Warehouse.DTO.Lookups;
 using Warehouse.DTO.Users;
 using Warehouse.Service;
+using Warehouse.Service.Main;
 
 namespace Warehouse.App
 {

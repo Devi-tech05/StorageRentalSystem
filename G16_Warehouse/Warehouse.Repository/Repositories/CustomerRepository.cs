@@ -1,5 +1,4 @@
 ﻿using System.Data.Common;
-using Warehouse.DTO.Contracts;
 using Warehouse.DTO.Locations;
 using Warehouse.Repository.Interfaces;
 

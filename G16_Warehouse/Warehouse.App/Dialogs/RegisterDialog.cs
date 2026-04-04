@@ -2,6 +2,7 @@
 using System.Text;
 using Warehouse.DTO.Users;
 using Warehouse.Service;
+using Warehouse.Service.Main;
 
 namespace Warehouse.App.Dialogs;
 

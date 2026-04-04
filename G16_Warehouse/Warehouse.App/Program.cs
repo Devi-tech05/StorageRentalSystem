@@ -1,10 +1,8 @@
 using Microsoft.Data.SqlClient;
-using System.ComponentModel.Design;
 using Warehouse.App.Configuration;
 using Warehouse.App.Forms;
 using Warehouse.DTO.Users;
-using Warehouse.Service;
-using Warehouse.Service.Factory;
+using Warehouse.Service.Main;
 
 namespace Warehouse.App
 {
@@ -15,7 +13,7 @@ namespace Warehouse.App
             ApplicationConfiguration.Initialize();
 
             using var connection = new SqlConnection(ConfigurationManager.ConnectionString);
-            connection.Open();
+            //connection.Open();
 
             var services = new AppServices(connection);
 
@@ -24,14 +22,20 @@ namespace Warehouse.App
             DialogResult result;
             using (var loginForm = new LoginForm(services))
             {
-                result = loginForm.ShowDialog();
+                if (loginForm.ShowDialog() != DialogResult.OK)
+                    return;
                 loggedInUser = loginForm.LoggedInUser;
+                LocalStorage.LoggedUserId = loggedInUser?.EmployeeId ?? 0;
+                LocalStorage.LoggedUsername = loggedInUser?.Username ?? string.Empty;
             }
 
-            if (result == DialogResult.OK)
-            {
-                Application.Run(new CustomerManagementForm(loggedInUser!, services));
-            }
+            Application.Run(new CustomerManagementForm(loggedInUser!, services));
         }
+    }
+
+    internal static class LocalStorage
+    {
+        public static int LoggedUserId { get; set; }
+        public static string LoggedUsername { get; set; } = string.Empty;
     }
 }

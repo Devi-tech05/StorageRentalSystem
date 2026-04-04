@@ -1,8 +1,6 @@
 ﻿using Warehouse.App.Dialogs;
 using Warehouse.DTO.Users;
-using Warehouse.Service;
-using Warehouse.Service.Abstracts;
-using Warehouse.Service.Factory;
+using Warehouse.Service.Main;
 
 namespace Warehouse.App;
 
@@ -11,16 +9,14 @@ public partial class LoginForm : Form
     private readonly AppServices _services;
     public UserDto? LoggedInUser { get; private set; } = null;
 
-    public LoginForm(AppServices serviceFactory)
+    public LoginForm(AppServices services)
     {
         InitializeComponent();
 #if DEBUG
         txtUsername.Text = "admin";
-        txtPassword.Text = "admin123";
+        txtPassword.Text = "Kx9#mP2q";
 #endif
-        _services = serviceFactory;
-
-
+        _services = services;
     }
 
     private void btnLogin_Click(object sender, EventArgs e)
@@ -35,11 +31,6 @@ public partial class LoginForm : Form
         }
 
         MessageBox.Show("Invalid username or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-    }
-
-    private void LoginForm_Load(object sender, EventArgs e)
-    {
-
     }
 
     private void RegisterBtn_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

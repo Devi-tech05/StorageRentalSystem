@@ -1,5 +1,6 @@
 using Warehouse.DTO.Contracts;
 using Warehouse.Service;
+using Warehouse.Service.Main;
 
 namespace Warehouse.App
 {
