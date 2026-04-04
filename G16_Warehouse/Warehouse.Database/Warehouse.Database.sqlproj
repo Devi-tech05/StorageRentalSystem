@@ -159,6 +159,9 @@
     <Build Include="dbo\Stored Procedures\udp_InsertLoginHistory.sql" />
     <Build Include="dbo\Stored Procedures\udp_GetLoginHistory.sql" />
     <Build Include="dbo\Stored Procedures\udp_DeleteLoginHistory.sql" />
+    <Build Include="dbo\Stored Procedures\udp_GetUserRoles.sql" />
+    <Build Include="dbo\Stored Procedures\udp_UnassignRoleFromUser.sql" />
+    <Build Include="dbo\Stored Procedures\udp_AssignRoleToUser.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Dev.Database.publish.xml" />

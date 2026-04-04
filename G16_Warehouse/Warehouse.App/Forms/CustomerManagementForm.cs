@@ -173,16 +173,20 @@ namespace Warehouse.App.Forms
             treeView.Nodes.Add("contracts", "Contracts");
             treeView.Nodes.Add("products", "Products");
 
-            if (_currentUser.Username == "admin")
+            _services.Roles.GetRolesForUser(_currentUser.EmployeeId).ToList().ForEach(roleId =>
             {
-                treeView.Nodes.Add("employees", "Employees");
-                treeView.Nodes.Add("categories", "Categories");
-                treeView.Nodes.Add("regions", "Regions");
-                treeView.Nodes.Add("cities", "Cities");
-                treeView.Nodes.Add("permissions", "Permissions");
-                treeView.Nodes.Add("roles", "Roles");
-                treeView.Nodes.Add("storages", "Storages");
-            }
+                var role = _services.Roles.Get(roleId);
+                if (role != null && role.Name == "Admin")
+                {
+                    treeView.Nodes.Add("employees", "Employees");
+                    treeView.Nodes.Add("categories", "Categories");
+                    treeView.Nodes.Add("regions", "Regions");
+                    treeView.Nodes.Add("cities", "Cities");
+                    treeView.Nodes.Add("permissions", "Permissions");
+                    treeView.Nodes.Add("roles", "Roles");
+                    treeView.Nodes.Add("storages", "Storages");
+                }
+            });
 
             treeView.SelectedNode = custNode;
             treeView.AfterSelect += TreeView_AfterSelect;
@@ -664,7 +668,17 @@ namespace Warehouse.App.Forms
                 case "regions": GenericEdit("regions", "Region", i => _services.Regions.Get(i), e => _services.Regions.Update(e)); break;
                 case "cities": GenericEdit("cities", "City", i => _services.Regions.GetCity(i), e => _services.Cities.Update(e)); break;
                 case "storages": GenericEdit("storages", "Storage", i => _services.Storages.Get(i), e => _services.Storages.Update(e)); break;
-                case "employees": GenericEdit("employees", "Employee", i => _services.Employees.Get(i), e => _services.Employees.Update(e)); break;
+                case "employees":
+                    if (dataGrid.SelectedRows.Count == 0) return;
+                    int empId = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
+                    var emp = _services.Employees.Get(empId);
+                    if (emp == null) return;
+                    using (var dlg = new EmployeeEditDialog(emp, _services))
+                    {
+                        dlg.ShowDialog(this);
+                        LoadGridForSection("employees");
+                    }
+                    break;
                 case "categories": GenericEdit("categories", "Category", i => _services.Categories.Get(i), e => _services.Categories.Update(e)); break;
                 case "permissions": GenericEdit("permissions", "Permission", i => _services.Permissions.Get(i), e => _services.Permissions.Update(e)); break;
                 case "roles": GenericEdit("roles", "Role", i => _services.Roles.Get(i), e => _services.Roles.Update(e)); break;
@@ -839,4 +853,6 @@ namespace Warehouse.App.Forms
         #endregion
     }
 }
+
+
 

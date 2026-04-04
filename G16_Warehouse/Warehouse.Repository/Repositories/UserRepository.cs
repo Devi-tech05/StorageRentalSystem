@@ -23,4 +23,41 @@ internal class UserRepository(DbConnection connection, Func<DbTransaction?> tran
             transaction: _transaction(),
             commandType: CommandType.StoredProcedure);
     }
+
+    public int AssignRoleToUser(int userId, int roleId)
+    {
+        var parameters = new DynamicParameters();
+        parameters.Add("@UserId", userId);
+        parameters.Add("@RoleId", roleId);
+
+        _connection.Execute(
+            "udp_AssignRoleToUser",
+            parameters,
+            transaction: _transaction(),
+            commandType: CommandType.StoredProcedure);
+
+        return parameters.Get<int>("@RoleId");
+    }
+
+    public void UnassignRoleFromUser(int userId, int roleId)
+    {
+        var parameters = new DynamicParameters();
+        parameters.Add("@UserId", userId);
+        parameters.Add("@RoleId", roleId);
+
+        _connection.Execute(
+            "udp_UnassignRoleFromUser",
+            parameters,
+            transaction: _transaction(),
+            commandType: CommandType.StoredProcedure);
+    }
+
+    public IEnumerable<int> GetRolesForUser(int userId)
+    {
+        return _connection.Query<int>(
+            "udp_GetUserRoles",
+            new { UserId = userId },
+            transaction: _transaction(),
+            commandType: CommandType.StoredProcedure);
+    }
 }
