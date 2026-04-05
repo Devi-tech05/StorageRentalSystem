@@ -7,5 +7,4 @@ namespace Warehouse.Service.Abstracts;
 public interface IUserService : ICrudService<UserDto>
 {
     public int RegisterEmployee(PersonRegistrationDto person);
-
 }

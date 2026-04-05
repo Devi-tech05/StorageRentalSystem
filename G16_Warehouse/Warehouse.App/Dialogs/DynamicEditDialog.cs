@@ -363,5 +363,24 @@ namespace Warehouse.App
             }
             return sb.ToString();
         }
+
+#if DEBUG
+        public void SetDebugValues(Dictionary<string, object> values)
+        {
+            foreach (var kvp in values)
+            {
+                if (!fieldControls.ContainsKey(kvp.Key)) continue;
+                var control = fieldControls[kvp.Key];
+
+                if (control is TextBox txt)
+                    txt.Text = kvp.Value?.ToString() ?? "";
+                else if (control is ComboBox cb)
+                    cb.SelectedIndex = Convert.ToInt32(kvp.Value);
+                else if (control is DateTimePicker dtp && kvp.Value is DateTime dt)
+                    dtp.Value = dt;
+            }
+        }
+#endif
+
     }
 }

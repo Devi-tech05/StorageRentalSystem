@@ -34,7 +34,6 @@
             txtPassword = new TextBox();
             btnLogin = new Button();
             btnCancel = new Button();
-            RegisterBtn = new LinkLabel();
             SuspendLayout();
             // 
             // lblUsername
@@ -97,17 +96,6 @@
             btnCancel.Text = "Cancel";
             btnCancel.UseVisualStyleBackColor = true;
             // 
-            // RegisterBtn
-            // 
-            RegisterBtn.AutoSize = true;
-            RegisterBtn.Location = new Point(10, 69);
-            RegisterBtn.Name = "RegisterBtn";
-            RegisterBtn.Size = new Size(49, 15);
-            RegisterBtn.TabIndex = 6;
-            RegisterBtn.TabStop = true;
-            RegisterBtn.Text = "Register";
-            RegisterBtn.LinkClicked += RegisterBtn_LinkClicked;
-            // 
             // LoginForm
             // 
             AcceptButton = btnLogin;
@@ -115,7 +103,6 @@
             AutoScaleMode = AutoScaleMode.Font;
             CancelButton = btnCancel;
             ClientSize = new Size(338, 96);
-            Controls.Add(RegisterBtn);
             Controls.Add(btnCancel);
             Controls.Add(btnLogin);
             Controls.Add(txtPassword);
@@ -141,6 +128,5 @@
         private TextBox txtPassword;
         private Button btnLogin;
         private Button btnCancel;
-        private LinkLabel RegisterBtn;
     }
 }

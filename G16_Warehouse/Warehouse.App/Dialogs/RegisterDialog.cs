@@ -84,6 +84,18 @@ public class RegisterDialog : Form
         this.Controls.Add(btnSave);
         this.Controls.Add(btnCancel);
         this.CancelButton = btnCancel;
+
+#if DEBUG
+        txtFirstName.Text = "Test";
+        txtLastName.Text = "Employee";
+        txtPersonalId.Text = "99988877766";
+        txtPhone.Text = "599111222";
+        txtEmail.Text = "test.emp@debug.com";
+        txtUsername.Text = "testuser";
+        txtPassword.Text = "test1234";
+        txtConfirm.Text = "test1234";
+#endif
+
     }
 
     private void BtnSave_Click(object? sender, EventArgs e)

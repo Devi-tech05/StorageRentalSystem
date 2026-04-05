@@ -17,7 +17,8 @@ namespace Warehouse.App
 
         private TextBox txtPersonalId = null!, txtFirstName = null!, txtLastName = null!;
         private TextBox txtPhone = null!, txtEmail = null!;
-        private ComboBox cmbRole = null!; private List<RoleDto> allRoles = new();
+        private CheckedListBox chkRoles = null!;
+        private List<RoleDto> allRoles = new();
         private List<int> currentRoleIds = new();
         private int? userId;
 
@@ -89,7 +90,8 @@ namespace Warehouse.App
             y += 95;
 
             // ═══ Roles ═══
-            var grpRoles = new GroupBox { Text = "Assigned Role", Location = new Point(12, y), Size = new Size(400, 70) };
+            // ═══ Roles ═══
+            var grpRoles = new GroupBox { Text = "Assigned Roles", Location = new Point(12, y), Size = new Size(400, 120) };
 
             if (userId == null)
             {
@@ -103,29 +105,23 @@ namespace Warehouse.App
             }
             else
             {
-                grpRoles.Controls.Add(new Label { Text = "Role", Location = new Point(12, 28), AutoSize = true });
-                cmbRole = new ComboBox
+                chkRoles = new CheckedListBox
                 {
-                    Location = new Point(60, 26),
-                    Size = new Size(328, 24),
-                    DropDownStyle = ComboBoxStyle.DropDownList
+                    Location = new Point(12, 22),
+                    Size = new Size(376, 88),
+                    CheckOnClick = true,
+                    BorderStyle = BorderStyle.FixedSingle
                 };
 
-                foreach (var role in allRoles)
-                    cmbRole.Items.Add(role.Name);
-
-                // მიმდინარე როლი აირჩიე
-                if (currentRoleIds.Any())
+                for (int i = 0; i < allRoles.Count; i++)
                 {
-                    var currentRole = allRoles.FindIndex(r => r.RoleId == currentRoleIds.First());
-                    if (currentRole >= 0) cmbRole.SelectedIndex = currentRole;
+                    bool isChecked = currentRoleIds.Contains(allRoles[i].RoleId ?? 0);
+                    chkRoles.Items.Add(allRoles[i].Name, isChecked);
                 }
 
-                grpRoles.Controls.Add(cmbRole);
+                grpRoles.Controls.Add(chkRoles);
             }
 
-            this.Controls.Add(grpRoles);
-            y += 150;
 
             // ═══ Buttons ═══
             var btnSave = new Button
@@ -168,18 +164,25 @@ namespace Warehouse.App
                 _services.Employees.Update(_employee);
 
                 // Role changes
-                if (userId != null && cmbRole != null)
+                if (userId != null && chkRoles != null)
                 {
                     var rolePermSvc = _services.Roles;
-                    int newRoleId = allRoles[cmbRole.SelectedIndex].RoleId ?? 0;
 
-                    // ძველი როლები წაშალე
+                    // Remove all old roles
                     foreach (var oldRoleId in currentRoleIds)
                         rolePermSvc.UnassignRoleFromUser(userId.Value, oldRoleId);
 
-                    // ახალი როლი მიანიჭე
-                    rolePermSvc.AssignRoleToUser(userId.Value, newRoleId);
+                    // Assign all checked roles
+                    for (int i = 0; i < chkRoles.Items.Count; i++)
+                    {
+                        if (chkRoles.GetItemChecked(i))
+                        {
+                            int roleId = allRoles[i].RoleId ?? 0;
+                            rolePermSvc.AssignRoleToUser(userId.Value, roleId);
+                        }
+                    }
                 }
+
             }
             catch (Exception ex)
             {

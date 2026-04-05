@@ -188,6 +188,14 @@ namespace Warehouse.App
             // Default row
             if (!isEdit)
                 dgDetails.Rows.Add("Click ...", "", "", "", "Click ...", "", "", "");
+
+#if DEBUG
+            if (!isEdit)
+            {
+                cmbStatus.SelectedIndex = 0;
+            }
+#endif
+
         }
 
         // ═══ Column helpers ═══

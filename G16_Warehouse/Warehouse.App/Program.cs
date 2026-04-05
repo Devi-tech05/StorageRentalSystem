@@ -12,30 +12,34 @@ namespace Warehouse.App
         {
             ApplicationConfiguration.Initialize();
 
-            try
+            while (true)
             {
-                using var connection = new SqlConnection(ConfigurationManager.ConnectionString);
-                //connection.Open();
-
-                var services = new AppServices(connection);
-
-                UserDto? loggedInUser = null;
-
-                DialogResult result;
-                using (var loginForm = new LoginForm(services))
+                try
                 {
-                    if (loginForm.ShowDialog() != DialogResult.OK)
-                        return;
-                    loggedInUser = loginForm.LoggedInUser;
-                    LocalStorage.LoggedUserId = loggedInUser?.EmployeeId ?? 0;
-                    LocalStorage.LoggedUsername = loggedInUser?.Username ?? string.Empty;
-                }
+                    using var connection = new SqlConnection(ConfigurationManager.ConnectionString);
+                    //connection.Open();
 
-                Application.Run(new CustomerManagementForm(loggedInUser!, services));
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Fatal error: {ex.Message}", "Application Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    var services = new AppServices(connection);
+
+                    using (var loginForm = new LoginForm(services))
+                    {
+                        if (loginForm.ShowDialog() != DialogResult.OK)
+                            return;
+                        var loggedInUser = loginForm.LoggedInUser;
+                        LocalStorage.LoggedUserId = loggedInUser?.EmployeeId ?? 0;
+                        LocalStorage.LoggedUsername = loggedInUser?.Username ?? string.Empty;
+                    }
+
+                    var mainForm = new CustomerManagementForm(services);
+
+                    Application.Run(mainForm);
+
+                    if (!mainForm.LoggedOut) return;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Fatal error: {ex.Message}", "Application Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
     }

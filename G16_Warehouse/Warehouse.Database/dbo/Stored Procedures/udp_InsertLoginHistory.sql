@@ -1,17 +1,14 @@
 ﻿create procedure udp_InsertLoginHistory
     @UserId int,
-    @LoginAt datetime,
     @LoginHistoryId int output
     as
 begin
     set nocount on;
 
 begin try
-if @UserId is null
-            raiserror('UserId cannot be null.', 16, 1);
 
-        if @LoginAt is null
-            raiserror('LoginAt cannot be null.', 16, 1);
+        if @UserId is null
+            raiserror('UserId cannot be null.', 16, 1);
 
         if not exists (
             select 1
@@ -22,8 +19,8 @@ if @UserId is null
 
 begin tran;
 
-insert into dbo.LoginHistory (UserId, LoginAt)
-values (@UserId, @LoginAt);
+insert into dbo.LoginHistory (UserId)
+values (@UserId);
 
 set @LoginHistoryId = scope_identity();
 

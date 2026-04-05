@@ -39,20 +39,4 @@ public partial class LoginForm : Form
             MessageBox.Show($"Login error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
-
-    private void RegisterBtn_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-    {
-        try
-        {
-            using var dlg = new RegisterDialog(_services);
-            if (dlg.ShowDialog(this) == DialogResult.OK)
-            {
-                MessageBox.Show("Registration successful! You can now log in.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Registration error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-    }
 }

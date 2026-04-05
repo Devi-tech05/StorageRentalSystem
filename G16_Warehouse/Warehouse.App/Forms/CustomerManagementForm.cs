@@ -19,7 +19,6 @@ namespace Warehouse.App.Forms
     {
         #region Fields
 
-        private readonly UserDto _currentUser;
         private readonly AppServices _services;
 
         private string currentSection = "customers";
@@ -36,14 +35,15 @@ namespace Warehouse.App.Forms
         private StatusStrip statusStrip = null!;
         private ToolStripStatusLabel statusConnection = null!, statusRecords = null!, statusSelection = null!;
         private ToolStripButton btnAdd = null!;
+        public bool LoggedOut { get; private set; } = false;
+
 
         #endregion
 
         #region Constructor
 
-        public CustomerManagementForm(UserDto currentUser, AppServices service)
+        public CustomerManagementForm(AppServices service)
         {
-            _currentUser = currentUser;
             _services = service;
             InitializeForm();
             BuildMenuStrip();
@@ -77,6 +77,7 @@ namespace Warehouse.App.Forms
             var fileMenu = new ToolStripMenuItem("File");
             fileMenu.DropDownItems.Add("New", null, (s, e) => OpenAddDialog());
             fileMenu.DropDownItems.Add(new ToolStripSeparator());
+            fileMenu.DropDownItems.Add("Logout", null, (s, e) => Logout());
             fileMenu.DropDownItems.Add("Exit", null, (s, e) => Close());
 
             var editMenu = new ToolStripMenuItem("Edit");
@@ -115,10 +116,33 @@ namespace Warehouse.App.Forms
             var btnRefresh = new ToolStripButton("  Refresh") { DisplayStyle = ToolStripItemDisplayStyle.ImageAndText };
             btnRefresh.Click += (s, e) => LoadGridForSection(currentSection);
 
+            var btnLogout = new ToolStripButton("  Logout") { DisplayStyle = ToolStripItemDisplayStyle.ImageAndText };
+            btnLogout.Click += (s, e) => Logout();
+            toolStrip.Items.Add(new ToolStripSeparator());
+            toolStrip.Items.Add(btnLogout);
+
+
             toolStrip.Items.AddRange(new ToolStripItem[] {
                 btnAdd, new ToolStripSeparator(), btnEdit, btnDelete, new ToolStripSeparator(), btnRefresh
             });
             this.Controls.Add(toolStrip);
+        }
+
+        private void Logout()
+        {
+            try
+            {
+                _services.Authorization.Logout(LocalStorage.LoggedUserId);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Logout error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            LocalStorage.LoggedUserId = 0;
+            LocalStorage.LoggedUsername = string.Empty;
+            LoggedOut = true;
+            this.Close();
         }
 
         #endregion
@@ -176,7 +200,7 @@ namespace Warehouse.App.Forms
 
             try
             {
-                _services.Roles.GetRolesForUser(_currentUser.EmployeeId).ToList().ForEach(roleId =>
+                _services.Roles.GetRolesForUser(LocalStorage.LoggedUserId).ToList().ForEach(roleId =>
                 {
                     var role = _services.Roles.Get(roleId);
                     if (role != null && role.Name == "Admin")
@@ -388,21 +412,47 @@ namespace Warehouse.App.Forms
         {
             string search = searchBox?.Text?.ToLower() ?? "";
             int tabIdx = tabControl?.SelectedIndex ?? 0;
+            int statusIdx = statusFilter?.SelectedIndex ?? 0; // 0=All, 1=Active, 2=Deleted
 
             try
             {
+
                 switch (section)
                 {
-                    case "customers": LoadCustomersGrid(search, tabIdx); break;
+                    case "customers": LoadCustomersGrid(search, tabIdx, statusIdx); break;
                     case "contracts": LoadContractsGrid(search, tabIdx); break;
-                    case "storages": LoadStoragesGrid(search, tabIdx); break;
-                    case "regions": LoadGrid(_services.Regions.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
+                    case "storages": LoadStoragesGrid(search, tabIdx, statusIdx); break;
+                    case "regions":
+                        LoadGrid(_services.Regions.GetAll(d =>
+                            statusIdx == 0
+                            || (statusIdx == 1 && d.IsDeleted != true)
+                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
                     case "cities": LoadGrid(_services.Regions.GetAllCities(), search); break;
-                    case "employees": LoadGrid(_services.Employees.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
-                    case "categories": LoadGrid(_services.Categories.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
-                    case "roles": LoadGrid(_services.Roles.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
-                    case "products": LoadGrid(_services.Products.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
-                    case "permissions": LoadGrid(_services.Permissions.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false), search); break;
+                    case "employees":
+                        LoadGrid(_services.Employees.GetAll(d =>
+                            statusIdx == 0
+                            || (statusIdx == 1 && d.IsDeleted != true)
+                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
+                    case "categories":
+                        LoadGrid(_services.Categories.GetAll(d =>
+                            statusIdx == 0
+                            || (statusIdx == 1 && d.IsDeleted != true)
+                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
+                    case "roles":
+                        LoadGrid(_services.Roles.GetAll(d =>
+                            statusIdx == 0
+                            || (statusIdx == 1 && d.IsDeleted != true)
+                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
+                    case "products":
+                        LoadGrid(_services.Products.GetAll(d =>
+                            statusIdx == 0
+                            || (statusIdx == 1 && d.IsDeleted != true)
+                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
+                    case "permissions":
+                        LoadGrid(_services.Permissions.GetAll(d =>
+                            statusIdx == 0
+                            || (statusIdx == 1 && d.IsDeleted != true)
+                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
                 }
 
                 statusConnection.Text = "● Connected";
@@ -420,7 +470,7 @@ namespace Warehouse.App.Forms
 
         #region Custom Grid Loaders (Customers, Contracts, Storages)
 
-        private void LoadCustomersGrid(string search, int tabIdx)
+        private void LoadCustomersGrid(string search, int tabIdx, int statusIdx)
         {
             dataGrid.Columns.Clear();
             dataGrid.Rows.Clear();
@@ -432,10 +482,13 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Add("Email", "Email");
             dataGrid.Columns.Add("IdNumber", "Personal / Tax ID");
             dataGrid.Columns.Add("CreateDate", "Created");
-            if (_currentUser.Username == "admin") dataGrid.Columns.Add("Status", "Status");
+            if (LocalStorage.LoggedUsername == "admin") dataGrid.Columns.Add("Status", "Status");
 
-            bool isAdmin = _currentUser.Username == "admin";
-            var customers = _services.Customers.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false).ToList();
+            bool isAdmin = LocalStorage.LoggedUsername == "admin";
+            var customers = _services.Customers.GetAll(d =>
+                statusIdx == 0 ||
+                (statusIdx == 1 && d.IsDeleted != true) ||
+                (statusIdx == 2 && d.IsDeleted == true)).ToList();
 
             if (tabIdx == 1) customers = customers.Where(c => !c.CustomerType).ToList();
             if (tabIdx == 2) customers = customers.Where(c => c.CustomerType).ToList();
@@ -495,7 +548,7 @@ namespace Warehouse.App.Forms
             statusRecords.Text = $"{dataGrid.Rows.Count} records found";
         }
 
-        private void LoadStoragesGrid(string search, int tabIdx)
+        private void LoadStoragesGrid(string search, int tabIdx, int statusIdx)
         {
             dataGrid.Columns.Clear();
             dataGrid.Rows.Clear();
@@ -508,8 +561,12 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Add("Capacity", "Capacity");
             dataGrid.Columns.Add("Price", "Price");
             dataGrid.Columns.Add("CreateDate", "Created");
+            if (LocalStorage.LoggedUsername == "admin") dataGrid.Columns.Add("IsDeleted", "Status");
 
-            var storages = _services.Storages.GetAll(d => _currentUser.Username == "admin" || d.IsDeleted == false).ToList();
+            var storages = _services.Storages.GetAll(d =>
+                statusIdx == 0 ||
+                (statusIdx == 1 && d.IsDeleted != true) ||
+                (statusIdx == 2 && d.IsDeleted == true)).ToList();
 
             if (tabIdx == 1) storages = storages.Where(s => s.Status == 1).ToList();
             if (tabIdx == 2) storages = storages.Where(s => s.Status == 2).ToList();
@@ -587,17 +644,16 @@ namespace Warehouse.App.Forms
                     case "cities":
                         GenericAdd<CityDto>("cities", "City", e => _services.Cities.Insert(e),
                         () => new CityDto()); break;
-                    case "employees": GenericAdd<EmployeeDto>("employees", "Employee", e => _services.Employees.Insert(e),
-                    () => new
-                    EmployeeDto()
-                    {
-                        PersonalId= "",
-                        FirstName = "",
-                        LastName= "",
-                        Phone= "",
-                        Email= ""
+                    case "employees":
+                        using (var regDlg = new RegisterDialog(_services))
+                        {
+                            if (regDlg.ShowDialog(this) == DialogResult.OK)
+                            {
+                                LoadGridForSection("employees");
+                            }
+                        }
+                        break;
 
-                    }); break;
                     case "categories": GenericAdd<CategoryDto>("categories", "Category", e => _services.Categories.Insert(e),
                     () => new CategoryDto()); break;
                     case "permissions": GenericAdd<PermissionDto>("permissions", "Permission", e => _services.Permissions.Insert(e),
@@ -638,7 +694,7 @@ namespace Warehouse.App.Forms
 
         private void AddContract()
         {
-            using var dlg = new ContractFormDialog(null, _services, _currentUser.Username);
+            using var dlg = new ContractFormDialog(null, _services, LocalStorage.LoggedUsername);
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
             try
@@ -666,7 +722,6 @@ namespace Warehouse.App.Forms
                 MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
 
         #endregion
 
@@ -870,12 +925,64 @@ namespace Warehouse.App.Forms
 
             using var dlg = new DynamicEditDialog(entityName, null, typeof(T), pickers: pickers);
 
+#if DEBUG
+            var debugData = GetDebugDataForSection(section);
+            if (debugData != null) dlg.SetDebugValues(debugData);
+#endif
+
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
             try { var entity = createInstance(); dlg.ApplyTo(entity); inserter(entity); LoadGridForSection(section); }
 
             catch (Exception ex) { MessageBox.Show($"Error: {ex.Message}"); }
         }
+
+#if DEBUG
+        private Dictionary<string, object>? GetDebugDataForSection(string section)
+        {
+            return section switch
+            {
+                "products" => new Dictionary<string, object>
+                {
+                    { "Name", "Test Product" },
+                    { "SKU", "SKU-TEST-001" },
+                    { "Description", "Debug test product" }
+                },
+                "regions" => new Dictionary<string, object>
+                {
+                    { "Name", "Test Region" }
+                },
+                "categories" => new Dictionary<string, object>
+                {
+                    { "CategoryName", "Test Category" }
+                },
+                "roles" => new Dictionary<string, object>
+                {
+                    { "Name", "Test Role" }
+                },
+                "permissions" => new Dictionary<string, object>
+                {
+                    { "Name", "Test Permission" },
+                    { "Description", "Debug test permission" },
+                    { "PermissionKey", "100" }
+                },
+                "storages" => new Dictionary<string, object>
+                {
+                    { "Name", "Test Storage" },
+                    { "Description", "Debug storage" },
+                    { "Capacity", "500" },
+                    { "Address", "Test Address 123" },
+                    { "Price", "99.99" }
+                },
+                "cities" => new Dictionary<string, object>
+                {
+                    { "Name", "Test City" }
+                },
+                _ => null
+            };
+        }
+#endif
+
 
 
         #endregion

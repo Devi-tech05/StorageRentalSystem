@@ -84,6 +84,15 @@ namespace Warehouse.App.Dialogs
             var btnCancel = new Button { Text = "Cancel", Size = new Size(80, 30), Location = new Point(224, y), DialogResult = DialogResult.Cancel };
             this.Controls.Add(btnSave); this.Controls.Add(btnCancel);
             this.AcceptButton = btnSave; this.CancelButton = btnCancel;
+
+#if DEBUG
+            txtFirstName.Text = "Test";
+            txtLastName.Text = "Customer";
+            txtPersonalId.Text = "12345678901";
+            txtPhone.Text = "599000000";
+            txtEmail.Text = "test@debug.com";
+#endif
+
         }
     }
 }
