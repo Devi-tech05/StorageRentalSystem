@@ -268,7 +268,7 @@ namespace Warehouse.App
                     {
                         value = Convert.ChangeType(txt.Tag, propType);
                     }
-                    if (propType == typeof(int))
+                    else if (propType == typeof(int))
                         value = int.TryParse(txt.Text, out var i) ? i : 0;
                     else if (propType == typeof(short))
                         value = short.TryParse(txt.Text, out var s) ? s : (short)0;

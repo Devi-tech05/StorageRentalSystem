@@ -14,7 +14,7 @@ public partial class LoginForm : Form
         InitializeComponent();
 #if DEBUG
         txtUsername.Text = "admin";
-        txtPassword.Text = "Kx9#mP2q";
+        txtPassword.Text = "admin123";
 #endif
         _services = services;
     }
