@@ -34,8 +34,14 @@ namespace Warehouse.App
             this.BackColor = Color.FromArgb(240, 240, 240);
             _pickers = pickers;
 
-            BuildUI();
-
+            try
+            {
+                BuildUI();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error building dialog: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void BuildUI()
@@ -151,11 +157,18 @@ namespace Warehouse.App
                         var propName = prop.Name;
                         btnPick.Click += (s, e) =>
                         {
-                            var result = _pickers[propName]();
-                            if (result != null)
+                            try
                             {
-                                txt.Tag = result.Value.id;
-                                txt.Text = result.Value.displayText;
+                                var result = _pickers[propName]();
+                                if (result != null)
+                                {
+                                    txt.Tag = result.Value.id;
+                                    txt.Text = result.Value.displayText;
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                MessageBox.Show($"Error selecting value: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             }
                         };
 
@@ -263,27 +276,34 @@ namespace Warehouse.App
                 }
                 else if (control is TextBox txt)
                 {
-                    // Picker-ის TextBox-ში Tag-ში ID ინახება
-                    if (txt.Tag != null && _pickers != null && _pickers.ContainsKey(prop.Name))
+                    try
                     {
-                        value = Convert.ChangeType(txt.Tag, propType);
+                        // Picker-ის TextBox-ში Tag-ში ID ინახება
+                        if (txt.Tag != null && _pickers != null && _pickers.ContainsKey(prop.Name))
+                        {
+                            value = Convert.ChangeType(txt.Tag, propType);
+                        }
+                        else if (propType == typeof(int))
+                            value = int.TryParse(txt.Text, out var i) ? i : 0;
+                        else if (propType == typeof(short))
+                            value = short.TryParse(txt.Text, out var s) ? s : (short)0;
+                        else if (propType == typeof(byte))
+                            value = byte.TryParse(txt.Text, out var b) ? b : (byte)0;
+                        else if (propType == typeof(long))
+                            value = long.TryParse(txt.Text, out var l) ? l : 0L;
+                        else if (propType == typeof(decimal))
+                            value = decimal.TryParse(txt.Text, out var d) ? d : 0m;
+                        else if (propType == typeof(double))
+                            value = double.TryParse(txt.Text, out var db) ? db : 0.0;
+                        else if (propType == typeof(float))
+                            value = float.TryParse(txt.Text, out var f) ? f : 0f;
+                        else
+                            value = txt.Text;
                     }
-                    else if (propType == typeof(int))
-                        value = int.TryParse(txt.Text, out var i) ? i : 0;
-                    else if (propType == typeof(short))
-                        value = short.TryParse(txt.Text, out var s) ? s : (short)0;
-                    else if (propType == typeof(byte))
-                        value = byte.TryParse(txt.Text, out var b) ? b : (byte)0;
-                    else if (propType == typeof(long))
-                        value = long.TryParse(txt.Text, out var l) ? l : 0L;
-                    else if (propType == typeof(decimal))
-                        value = decimal.TryParse(txt.Text, out var d) ? d : 0m;
-                    else if (propType == typeof(double))
-                        value = double.TryParse(txt.Text, out var db) ? db : 0.0;
-                    else if (propType == typeof(float))
-                        value = float.TryParse(txt.Text, out var f) ? f : 0f;
-                    else
-                        value = txt.Text;
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Error reading value for '{prop.Name}': {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
                 }
 
                 result[prop.Name] = value;
@@ -319,7 +339,10 @@ namespace Warehouse.App
                     else
                         prop.SetValue(entity, Convert.ChangeType(val, targetType));
                 }
-                catch { /* skip incompatible */ }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error setting '{prop.Name}': {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
 

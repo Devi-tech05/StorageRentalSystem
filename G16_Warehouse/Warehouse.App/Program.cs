@@ -12,24 +12,31 @@ namespace Warehouse.App
         {
             ApplicationConfiguration.Initialize();
 
-            using var connection = new SqlConnection(ConfigurationManager.ConnectionString);
-            //connection.Open();
-
-            var services = new AppServices(connection);
-
-            UserDto? loggedInUser = null;
-
-            DialogResult result;
-            using (var loginForm = new LoginForm(services))
+            try
             {
-                if (loginForm.ShowDialog() != DialogResult.OK)
-                    return;
-                loggedInUser = loginForm.LoggedInUser;
-                LocalStorage.LoggedUserId = loggedInUser?.EmployeeId ?? 0;
-                LocalStorage.LoggedUsername = loggedInUser?.Username ?? string.Empty;
-            }
+                using var connection = new SqlConnection(ConfigurationManager.ConnectionString);
+                //connection.Open();
 
-            Application.Run(new CustomerManagementForm(loggedInUser!, services));
+                var services = new AppServices(connection);
+
+                UserDto? loggedInUser = null;
+
+                DialogResult result;
+                using (var loginForm = new LoginForm(services))
+                {
+                    if (loginForm.ShowDialog() != DialogResult.OK)
+                        return;
+                    loggedInUser = loginForm.LoggedInUser;
+                    LocalStorage.LoggedUserId = loggedInUser?.EmployeeId ?? 0;
+                    LocalStorage.LoggedUsername = loggedInUser?.Username ?? string.Empty;
+                }
+
+                Application.Run(new CustomerManagementForm(loggedInUser!, services));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Fatal error: {ex.Message}", "Application Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 

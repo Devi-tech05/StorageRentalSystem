@@ -40,15 +40,22 @@ namespace Warehouse.App
 
         private void LoadRoleData()
         {
-            allRoles = _services.Roles.GetAll(r => r.RoleId > 0).Where(r => r.IsDeleted == false).ToList();
-
-            // User-ს ვპოულობთ Employee-ის მიხედვით
-            var users = _services.Users.GetAll(u => u.EmployeeId > 0).Where(u => u.EmployeeId == _employee.EmployeeId && u.IsDeleted == false).ToList();
-            if (users.Any())
+            try
             {
-                userId = users.First().EmployeeId;
-                // მიმდინარე როლები
-                currentRoleIds = _services.Roles.GetRolesForUser(userId.Value).ToList();
+                allRoles = _services.Roles.GetAll(r => r.RoleId > 0).Where(r => r.IsDeleted == false).ToList();
+
+                // User-ს ვპოულობთ Employee-ის მიხედვით
+                var users = _services.Users.GetAll(u => u.EmployeeId > 0).Where(u => u.EmployeeId == _employee.EmployeeId && u.IsDeleted == false).ToList();
+                if (users.Any())
+                {
+                    userId = users.First().EmployeeId;
+                    // მიმდინარე როლები
+                    currentRoleIds = _services.Roles.GetRolesForUser(userId.Value).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading role data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -150,26 +157,33 @@ namespace Warehouse.App
 
         private void SaveChanges()
         {
-            // Employee update
-            _employee.PersonalId = txtPersonalId.Text;
-            _employee.FirstName = txtFirstName.Text;
-            _employee.LastName = txtLastName.Text;
-            _employee.Phone = txtPhone.Text;
-            _employee.Email = txtEmail.Text;
-            _services.Employees.Update(_employee);
-
-            // Role changes
-            if (userId != null && cmbRole != null)
+            try
             {
-                var rolePermSvc = _services.Roles;
-                int newRoleId = allRoles[cmbRole.SelectedIndex].RoleId ?? 0;
+                // Employee update
+                _employee.PersonalId = txtPersonalId.Text;
+                _employee.FirstName = txtFirstName.Text;
+                _employee.LastName = txtLastName.Text;
+                _employee.Phone = txtPhone.Text;
+                _employee.Email = txtEmail.Text;
+                _services.Employees.Update(_employee);
 
-                // ძველი როლები წაშალე
-                foreach (var oldRoleId in currentRoleIds)
-                    rolePermSvc.UnassignRoleFromUser(userId.Value, oldRoleId);
+                // Role changes
+                if (userId != null && cmbRole != null)
+                {
+                    var rolePermSvc = _services.Roles;
+                    int newRoleId = allRoles[cmbRole.SelectedIndex].RoleId ?? 0;
 
-                // ახალი როლი მიანიჭე
-                rolePermSvc.AssignRoleToUser(userId.Value, newRoleId);
+                    // ძველი როლები წაშალე
+                    foreach (var oldRoleId in currentRoleIds)
+                        rolePermSvc.UnassignRoleFromUser(userId.Value, oldRoleId);
+
+                    // ახალი როლი მიანიჭე
+                    rolePermSvc.AssignRoleToUser(userId.Value, newRoleId);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving changes: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

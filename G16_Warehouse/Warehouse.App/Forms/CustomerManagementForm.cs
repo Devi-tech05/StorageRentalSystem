@@ -174,20 +174,27 @@ namespace Warehouse.App.Forms
             treeView.Nodes.Add("contracts", "Contracts");
             treeView.Nodes.Add("products", "Products");
 
-            _services.Roles.GetRolesForUser(_currentUser.EmployeeId).ToList().ForEach(roleId =>
+            try
             {
-                var role = _services.Roles.Get(roleId);
-                if (role != null && role.Name == "Admin")
+                _services.Roles.GetRolesForUser(_currentUser.EmployeeId).ToList().ForEach(roleId =>
                 {
-                    treeView.Nodes.Add("employees", "Employees");
-                    treeView.Nodes.Add("categories", "Categories");
-                    treeView.Nodes.Add("regions", "Regions");
-                    treeView.Nodes.Add("cities", "Cities");
-                    treeView.Nodes.Add("permissions", "Permissions");
-                    treeView.Nodes.Add("roles", "Roles");
-                    treeView.Nodes.Add("storages", "Storages");
-                }
-            });
+                    var role = _services.Roles.Get(roleId);
+                    if (role != null && role.Name == "Admin")
+                    {
+                        treeView.Nodes.Add("employees", "Employees");
+                        treeView.Nodes.Add("categories", "Categories");
+                        treeView.Nodes.Add("regions", "Regions");
+                        treeView.Nodes.Add("cities", "Cities");
+                        treeView.Nodes.Add("permissions", "Permissions");
+                        treeView.Nodes.Add("roles", "Roles");
+                        treeView.Nodes.Add("storages", "Storages");
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading user roles: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
 
             treeView.SelectedNode = custNode;
             treeView.AfterSelect += TreeView_AfterSelect;
@@ -610,16 +617,23 @@ namespace Warehouse.App.Forms
             using var dlg = new CustomerFormDialog(null, null, null);
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
-            var customer = new CustomerDto { CustomerType = dlg.IsLegal, Phone = dlg.PhoneValue, Email = dlg.EmailValue };
+            try
+            {
+                var customer = new CustomerDto { CustomerType = dlg.IsLegal, Phone = dlg.PhoneValue, Email = dlg.EmailValue };
 
-            var physical = !dlg.IsLegal ? new PhysicalCustomerDto
-                { FirstName = dlg.FirstNameValue, LastName = dlg.LastNameValue, PersonalId = dlg.PersonalIdValue } : null;
+                var physical = !dlg.IsLegal ? new PhysicalCustomerDto
+                    { FirstName = dlg.FirstNameValue, LastName = dlg.LastNameValue, PersonalId = dlg.PersonalIdValue } : null;
 
-            var legal = dlg.IsLegal ? new LegalCustomerDto
-                { Name = dlg.CompanyNameValue, Address = dlg.AddressValue } : null;
+                var legal = dlg.IsLegal ? new LegalCustomerDto
+                    { Name = dlg.CompanyNameValue, Address = dlg.AddressValue } : null;
 
-            _services.Customers.RegisterCustomer(customer, physical, legal);
-            LoadGridForSection("customers");
+                _services.Customers.RegisterCustomer(customer, physical, legal);
+                LoadGridForSection("customers");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error adding customer: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void AddContract()
@@ -661,62 +675,75 @@ namespace Warehouse.App.Forms
         private void OpenEditDialog()
         {
             if (dataGrid.SelectedRows.Count == 0) return;
-            int id = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
 
-            switch (currentSection)
+            try
             {
-                case "customers": EditCustomer(id); break;
-                case "regions": GenericEdit("regions", "Region", i => _services.Regions.Get(i), e => _services.Regions.Update(e)); break;
-                case "cities": GenericEdit("cities", "City", i => _services.Regions.GetCity(i), e => _services.Cities.Update(e)); break;
-                case "storages": GenericEdit("storages", "Storage", i => _services.Storages.Get(i), e => _services.Storages.Update(e)); break;
-                case "employees":
-                    if (dataGrid.SelectedRows.Count == 0) return;
-                    int empId = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
-                    var emp = _services.Employees.Get(empId);
-                    if (emp == null) return;
-                    using (var dlg = new EmployeeEditDialog(emp, _services))
-                    {
-                        dlg.ShowDialog(this);
-                        LoadGridForSection("employees");
-                    }
-                    break;
-                case "categories": GenericEdit("categories", "Category", i => _services.Categories.Get(i), e => _services.Categories.Update(e)); break;
-                case "permissions": GenericEdit("permissions", "Permission", i => _services.Permissions.Get(i), e => _services.Permissions.Update(e)); break;
-                case "roles": GenericEdit("roles", "Role", i => _services.Roles.Get(i), e => _services.Roles.Update(e)); break;
-                case "products": GenericEdit("products", "Product", i => _services.Products.Get(i), e => _services.Products.Update(e)); break;
+                int id = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
 
+                switch (currentSection)
+                {
+                    case "customers": EditCustomer(id); break;
+                    case "regions": GenericEdit("regions", "Region", i => _services.Regions.Get(i), e => _services.Regions.Update(e)); break;
+                    case "cities": GenericEdit("cities", "City", i => _services.Regions.GetCity(i), e => _services.Cities.Update(e)); break;
+                    case "storages": GenericEdit("storages", "Storage", i => _services.Storages.Get(i), e => _services.Storages.Update(e)); break;
+                    case "employees":
+                        int empId = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
+                        var emp = _services.Employees.Get(empId);
+                        if (emp == null) return;
+                        using (var dlg = new EmployeeEditDialog(emp, _services))
+                        {
+                            dlg.ShowDialog(this);
+                            LoadGridForSection("employees");
+                        }
+                        break;
+                    case "categories": GenericEdit("categories", "Category", i => _services.Categories.Get(i), e => _services.Categories.Update(e)); break;
+                    case "permissions": GenericEdit("permissions", "Permission", i => _services.Permissions.Get(i), e => _services.Permissions.Update(e)); break;
+                    case "roles": GenericEdit("roles", "Role", i => _services.Roles.Get(i), e => _services.Roles.Update(e)); break;
+                    case "products": GenericEdit("products", "Product", i => _services.Products.Get(i), e => _services.Products.Update(e)); break;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error editing record: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void EditCustomer(int id)
         {
-            var customer = _services.Customers.Get(id);
-            if (customer == null) return;
-
-            PhysicalCustomerDto? physical = !customer.CustomerType ? _services.PhysicalCustomers.Get(id) : null;
-            LegalCustomerDto? legal = customer.CustomerType ? _services.LegalCustomers.Get(id) : null;
-
-            using var dlg = new CustomerFormDialog(customer, physical, legal);
-            if (dlg.ShowDialog(this) != DialogResult.OK) return;
-
-            var physicalToUpdate = !dlg.IsLegal ? new PhysicalCustomerDto
+            try
             {
-                CustomerId = id,
-                FirstName = dlg.FirstNameValue,
-                LastName = dlg.LastNameValue,
-                PersonalId = dlg.PersonalIdValue
-            } : null;
+                var customer = _services.Customers.Get(id);
+                if (customer == null) return;
 
-            var legalToUpdate = dlg.IsLegal ? new LegalCustomerDto
+                PhysicalCustomerDto? physical = !customer.CustomerType ? _services.PhysicalCustomers.Get(id) : null;
+                LegalCustomerDto? legal = customer.CustomerType ? _services.LegalCustomers.Get(id) : null;
+
+                using var dlg = new CustomerFormDialog(customer, physical, legal);
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+
+                var physicalToUpdate = !dlg.IsLegal ? new PhysicalCustomerDto
+                {
+                    CustomerId = id,
+                    FirstName = dlg.FirstNameValue,
+                    LastName = dlg.LastNameValue,
+                    PersonalId = dlg.PersonalIdValue
+                } : null;
+
+                var legalToUpdate = dlg.IsLegal ? new LegalCustomerDto
+                {
+                    CustomerId = id,
+                    Name = dlg.CompanyNameValue,
+                    Address = dlg.AddressValue
+                } : null;
+
+                _services.Customers.UpdateCustomer(customer, physical, legal);
+
+                LoadGridForSection("customers");
+            }
+            catch (Exception ex)
             {
-                CustomerId = id,
-                Name = dlg.CompanyNameValue,
-                Address = dlg.AddressValue
-            } : null;
-
-            _services.Customers.UpdateCustomer(customer, physical, legal);
-
-            LoadGridForSection("customers");
+                MessageBox.Show($"Error editing customer: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         #endregion

@@ -178,22 +178,29 @@ namespace Warehouse.App
         {
             if (grid.SelectedRows.Count == 0) return;
 
-            var row = grid.SelectedRows[0];
-            SelectedItem = row.Tag;
-
-            // Get ID from the id column
-            if (row.Tag != null)
+            try
             {
-                var idProp = row.Tag.GetType().GetProperty(idColumnName);
-                if (idProp != null)
-                {
-                    var val = idProp.GetValue(row.Tag);
-                    SelectedId = Convert.ToInt32(val);
-                }
-            }
+                var row = grid.SelectedRows[0];
+                SelectedItem = row.Tag;
 
-            this.DialogResult = DialogResult.OK;
-            this.Close();
+                // Get ID from the id column
+                if (row.Tag != null)
+                {
+                    var idProp = row.Tag.GetType().GetProperty(idColumnName);
+                    if (idProp != null)
+                    {
+                        var val = idProp.GetValue(row.Tag);
+                        SelectedId = Convert.ToInt32(val);
+                    }
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error selecting item: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private string FormatHeader(string name)

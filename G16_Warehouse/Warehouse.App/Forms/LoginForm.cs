@@ -21,24 +21,38 @@ public partial class LoginForm : Form
 
     private void btnLogin_Click(object sender, EventArgs e)
     {
-        UserDto? user = _services.Authorization.Login(txtUsername.Text, txtPassword.Text);
-
-        if (user != null)
+        try
         {
-            LoggedInUser = user;
-            DialogResult = DialogResult.OK;
-            return;
-        }
+            UserDto? user = _services.Authorization.Login(txtUsername.Text, txtPassword.Text);
 
-        MessageBox.Show("Invalid username or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (user != null)
+            {
+                LoggedInUser = user;
+                DialogResult = DialogResult.OK;
+                return;
+            }
+
+            MessageBox.Show("Invalid username or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Login error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void RegisterBtn_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
     {
-        using var dlg = new RegisterDialog(_services);
-        if (dlg.ShowDialog(this) == DialogResult.OK)
+        try
         {
-            MessageBox.Show("Registration successful! You can now log in.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using var dlg = new RegisterDialog(_services);
+            if (dlg.ShowDialog(this) == DialogResult.OK)
+            {
+                MessageBox.Show("Registration successful! You can now log in.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Registration error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

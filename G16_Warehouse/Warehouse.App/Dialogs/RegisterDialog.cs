@@ -109,6 +109,8 @@ public class RegisterDialog : Form
             return;
         }
 
+        try
+        {
             var person = new PersonRegistrationDto
             {
                 PersonalId = txtPersonalId.Text,
@@ -124,5 +126,10 @@ public class RegisterDialog : Form
 
             this.DialogResult = DialogResult.OK;
             this.Close();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Registration failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 }
