@@ -28,7 +28,7 @@ namespace Warehouse.App
             _services = services;
 
             this.Text = "Edit Employee";
-            this.Size = new Size(440, 520);
+            this.Size = new Size(440, 560);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false; this.MinimizeBox = false;
             this.StartPosition = FormStartPosition.CenterParent;
@@ -90,7 +90,6 @@ namespace Warehouse.App
             y += 95;
 
             // ═══ Roles ═══
-            // ═══ Roles ═══
             var grpRoles = new GroupBox { Text = "Assigned Roles", Location = new Point(12, y), Size = new Size(400, 120) };
 
             if (userId == null)
@@ -122,6 +121,8 @@ namespace Warehouse.App
                 grpRoles.Controls.Add(chkRoles);
             }
 
+            this.Controls.Add(grpRoles);
+            y += 130;
 
             // ═══ Buttons ═══
             var btnSave = new Button

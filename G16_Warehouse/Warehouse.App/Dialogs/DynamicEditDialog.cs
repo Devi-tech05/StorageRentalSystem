@@ -15,9 +15,12 @@ namespace Warehouse.App
         private readonly string[] hideFields;
         private readonly string[] readOnlyFields;
         private readonly Dictionary<string, Func<(int id, string displayText)?>>? _pickers;
+        private readonly Dictionary<string, string[]>? _dropdowns;
 
         public DynamicEditDialog(string title, object? existing, Type dtoType,
-            string[]? hideFields = null, string[]? readOnlyFields = null, Dictionary<string, Func<(int id, string displayText)?>>? pickers = null)
+            string[]? hideFields = null, string[]? readOnlyFields = null,
+            Dictionary<string, Func<(int id, string displayText)?>>? pickers = null,
+            Dictionary<string, string[]>? dropdowns = null)
         {
             this.existingEntity = existing;
             this.entityType = existing?.GetType() ?? dtoType;
@@ -33,6 +36,7 @@ namespace Warehouse.App
             this.Font = new Font("Segoe UI", 9F);
             this.BackColor = Color.FromArgb(240, 240, 240);
             _pickers = pickers;
+            _dropdowns = dropdowns;
 
             try
             {
@@ -127,7 +131,24 @@ namespace Warehouse.App
                 }
                 else if (propType == typeof(int) || propType == typeof(short) || propType == typeof(byte) || propType == typeof(long))
                 {
-                    if (_pickers != null && _pickers.ContainsKey(prop.Name))
+                    if (_dropdowns != null && _dropdowns.ContainsKey(prop.Name))
+                    {
+                        var cb = new ComboBox
+                        {
+                            Location = new Point(12, innerY),
+                            Size = new Size(maxWidth - 24, 24),
+                            DropDownStyle = ComboBoxStyle.DropDownList,
+                            Enabled = !isReadOnly
+                        };
+                        cb.Items.AddRange(_dropdowns[prop.Name]);
+                        int currentIdx = (currentValue is int v) ? v - 1 : 0;
+                        if (currentIdx >= 0 && currentIdx < cb.Items.Count)
+                            cb.SelectedIndex = currentIdx;
+                        else if (cb.Items.Count > 0)
+                            cb.SelectedIndex = 0;
+                        control = cb;
+                    }
+                    else if (_pickers != null && _pickers.ContainsKey(prop.Name))
                     {
                         var pickerPanel = new Panel
                         {
@@ -267,6 +288,8 @@ namespace Warehouse.App
                 {
                     if (propType == typeof(bool))
                         value = cb.SelectedIndex == 1;
+                    else if (_dropdowns != null && _dropdowns.ContainsKey(prop.Name))
+                        value = cb.SelectedIndex + 1; // dropdown values are 1-based (e.g. Status: 1=Available, 2=Rented, 3=Maintenance)
                     else
                         value = cb.SelectedIndex;
                 }

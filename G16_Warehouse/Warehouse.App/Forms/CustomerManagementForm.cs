@@ -893,6 +893,18 @@ namespace Warehouse.App.Forms
             return pickers;
         }
 
+        private Dictionary<string, string[]> GetDropdownsForSection(string section)
+        {
+            return section switch
+            {
+                "storages" => new Dictionary<string, string[]>
+                {
+                    { "Status", new[] { "Available", "Rented", "Maintenance" } }
+                },
+                _ => new()
+            };
+        }
+
         #endregion
 
         #region Generic Add / Edit Helpers
@@ -908,8 +920,9 @@ namespace Warehouse.App.Forms
             if (entity == null) 
                 return;
             var pickers = GetPickersForSection(section);
+            var dropdowns = GetDropdownsForSection(section);
 
-            using var dlg = new DynamicEditDialog(entityName, entity, typeof(T), pickers: pickers);
+            using var dlg = new DynamicEditDialog(entityName, entity, typeof(T), pickers: pickers, dropdowns: dropdowns);
 
             if (dlg.ShowDialog(this) != DialogResult.OK) 
                 return;
@@ -922,8 +935,9 @@ namespace Warehouse.App.Forms
         private void GenericAdd<T>(string section, string entityName, Action<T> inserter, Func<T> createInstance) where T : class
         {
             var pickers = GetPickersForSection(section);
+            var dropdowns = GetDropdownsForSection(section);
 
-            using var dlg = new DynamicEditDialog(entityName, null, typeof(T), pickers: pickers);
+            using var dlg = new DynamicEditDialog(entityName, null, typeof(T), pickers: pickers, dropdowns: dropdowns);
 
 #if DEBUG
             var debugData = GetDebugDataForSection(section);
