@@ -656,10 +656,6 @@ namespace Warehouse.App.Forms
 
                     case "categories": GenericAdd<CategoryDto>("categories", "Category", e => _services.Categories.Insert(e),
                     () => new CategoryDto()); break;
-                    case "permissions": GenericAdd<PermissionDto>("permissions", "Permission", e => _services.Permissions.Insert(e),
-                    () => new PermissionDto()); break;
-                    case "roles": GenericAdd<RoleDto>("roles", "Role", e => _services.Roles.Insert(e),
-                    () => new RoleDto()); break;
                     case "products": GenericAdd<ProductDto>("products", "Product", e => _services.Products.Insert(e),
                     () => new ProductDto()); break;
 
@@ -752,8 +748,6 @@ namespace Warehouse.App.Forms
                         }
                         break;
                     case "categories": GenericEdit("categories", "Category", i => _services.Categories.Get(i), e => _services.Categories.Update(e)); break;
-                    case "permissions": GenericEdit("permissions", "Permission", i => _services.Permissions.Get(i), e => _services.Permissions.Update(e)); break;
-                    case "roles": GenericEdit("roles", "Role", i => _services.Roles.Get(i), e => _services.Roles.Update(e)); break;
                     case "products": GenericEdit("products", "Product", i => _services.Products.Get(i), e => _services.Products.Update(e)); break;
                 }
             }
@@ -770,8 +764,8 @@ namespace Warehouse.App.Forms
                 var customer = _services.Customers.Get(id);
                 if (customer == null) return;
 
-                PhysicalCustomerDto? physical = !customer.CustomerType ? _services.PhysicalCustomers.Get(id) : null;
-                LegalCustomerDto? legal = customer.CustomerType ? _services.LegalCustomers.Get(id) : null;
+                PhysicalCustomerDto? physical = !customer.CustomerType ? _services.Customers.GetPhysical(id) : null;
+                LegalCustomerDto? legal = customer.CustomerType ? _services.Customers.GetLegal(id) : null;
 
                 using var dlg = new CustomerFormDialog(customer, physical, legal);
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
@@ -791,7 +785,11 @@ namespace Warehouse.App.Forms
                     Address = dlg.AddressValue
                 } : null;
 
-                _services.Customers.UpdateCustomer(customer, physical, legal);
+                customer.CustomerType = dlg.IsLegal;
+                customer.Phone = dlg.PhoneValue;
+                customer.Email = dlg.EmailValue;
+
+                _services.Customers.UpdateCustomer(customer, physicalToUpdate, legalToUpdate);
 
                 LoadGridForSection("customers");
             }
@@ -822,8 +820,6 @@ namespace Warehouse.App.Forms
                     case "cities": _services.Cities.Delete(id); break;  
                     case "employees": _services.Employees.Delete(id); break;    
                     case "categories": _services.Categories.Delete(id); break;
-                    case "permissions": _services.Permissions.Delete(id); break;
-                    case "roles": _services.Roles.Delete(id); break;
                     case "products": _services.Products.Delete(id); break;
                 }
                 LoadGridForSection(currentSection);

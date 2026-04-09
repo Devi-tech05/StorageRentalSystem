@@ -12,12 +12,15 @@ public class RegisterDialog : Form
     private TextBox txtPersonalId = null!, txtFirstName = null!, txtLastName = null!;
     private TextBox txtPhone = null!, txtEmail = null!;
     private TextBox txtUsername = null!, txtPassword = null!, txtConfirm = null!;
+    private ComboBox cmbRole = null!;
+
+    public string SelectedRole => cmbRole.SelectedItem?.ToString() ?? "Operator";
 
     public RegisterDialog(AppServices services)
     {
         _services = services;
         this.Text = "Register";
-        this.Size = new Size(380, 440);
+        this.Size = new Size(380, 510);
         this.FormBorderStyle = FormBorderStyle.FixedDialog;
         this.MaximizeBox = false; this.MinimizeBox = false;
         this.StartPosition = FormStartPosition.CenterParent;
@@ -59,6 +62,16 @@ public class RegisterDialog : Form
         grpUser.Controls.Add(txtConfirm);
         this.Controls.Add(grpUser);
         y += 130;
+
+        // Role
+        var grpRole = new GroupBox { Text = "Role", Location = new Point(12, y), Size = new Size(340, 58) };
+        grpRole.Controls.Add(new Label { Text = "Assign Role", Location = new Point(12, 24), AutoSize = true });
+        cmbRole = new ComboBox { Location = new Point(100, 22), Size = new Size(228, 24), DropDownStyle = ComboBoxStyle.DropDownList };
+        cmbRole.Items.AddRange(new object[] { "Operator", "Admin" });
+        cmbRole.SelectedIndex = 0;
+        grpRole.Controls.Add(cmbRole);
+        this.Controls.Add(grpRole);
+        y += 66;
 
         // Buttons
         var btnSave = new Button

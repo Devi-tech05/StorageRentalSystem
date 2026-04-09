@@ -28,7 +28,7 @@ namespace Warehouse.App
             _services = services;
 
             this.Text = "Edit Employee";
-            this.Size = new Size(440, 560);
+            this.Size = new Size(440, 450);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false; this.MinimizeBox = false;
             this.StartPosition = FormStartPosition.CenterParent;
@@ -122,7 +122,7 @@ namespace Warehouse.App
             }
 
             this.Controls.Add(grpRoles);
-            y += 130;
+            y += 128;
 
             // ═══ Buttons ═══
             var btnSave = new Button
