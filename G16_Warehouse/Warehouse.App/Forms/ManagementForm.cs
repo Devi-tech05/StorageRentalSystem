@@ -292,7 +292,15 @@ namespace Warehouse.App.Forms
                 }
             };
             dataGrid.RowTemplate.Height = 30;
-            dataGrid.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) OpenEditDialog(); };
+            dataGrid.CellDoubleClick += (s, e) =>
+            {
+                if (e.RowIndex >= 0)
+                {
+                    dataGrid.ClearSelection();
+                    dataGrid.Rows[e.RowIndex].Selected = true;
+                    OpenEditDialog();
+                }
+            };
             dataGrid.CellFormatting += DataGrid_CellFormatting;
         }
 
@@ -763,17 +771,7 @@ namespace Warehouse.App.Forms
 
         private int GetSelectedId()
         {
-            var row = dataGrid.SelectedRows[0];
-            foreach (DataGridViewColumn col in dataGrid.Columns)
-            {
-                if (col.Name.EndsWith("Id"))
-                {
-                    var val = row.Cells[col.Name].Value;
-                    if (val != null && int.TryParse(val.ToString(), out int id))
-                        return id;
-                }
-            }
-            return Convert.ToInt32(row.Cells[0].Value);
+            return Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
         }
 
         private void OpenEditDialog()

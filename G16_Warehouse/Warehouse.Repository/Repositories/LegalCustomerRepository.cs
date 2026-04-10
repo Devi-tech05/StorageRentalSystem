@@ -34,7 +34,7 @@ internal class LegalCustomerRepository(DbConnection connection, Func<DbTransacti
         ArgumentNullException.ThrowIfNull(entity);
 
         var parameters = new DynamicParameters();
-        parameters.Add("@LegalCustomerId", entity.CustomerId, DbType.Int32);
+        parameters.Add("@CustomerId", entity.CustomerId, DbType.Int32);
         parameters.Add("@Name", entity.Name, DbType.String);
         parameters.Add("@Address", entity.Address, DbType.String);
 

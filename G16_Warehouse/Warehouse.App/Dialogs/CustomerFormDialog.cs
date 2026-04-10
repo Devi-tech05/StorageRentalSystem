@@ -86,11 +86,14 @@ namespace Warehouse.App.Dialogs
             this.AcceptButton = btnSave; this.CancelButton = btnCancel;
 
 #if DEBUG
-            txtFirstName.Text = "Test";
-            txtLastName.Text = "Customer";
-            txtPersonalId.Text = "12345678901";
-            txtPhone.Text = "599000000";
-            txtEmail.Text = "test@debug.com";
+            if (customer == null)
+            {
+                txtFirstName.Text = "Test";
+                txtLastName.Text = "Customer";
+                txtPersonalId.Text = "12345678901";
+                txtPhone.Text = "599000000";
+                txtEmail.Text = "test@debug.com";
+            }
 #endif
 
         }

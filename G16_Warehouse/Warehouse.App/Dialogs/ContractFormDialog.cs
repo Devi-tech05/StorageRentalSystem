@@ -234,7 +234,7 @@ namespace Warehouse.App
                     });
                 }
 
-                using var picker = new SearchPickerDialog("Select Customer", displayList, "CustomerId");
+                using var picker = new SearchPickerDialog("Select Customer", displayList, "CustomerId", new[] { "CustomerId" });
                 if (picker.ShowDialog(this) == DialogResult.OK)
                 {
                     _customerId = picker.SelectedId;
@@ -262,12 +262,12 @@ namespace Warehouse.App
                         Email = e.Email
                     }).ToList();
 
-                using var picker = new SearchPickerDialog("Select Employee", displayList, "EmployeeId");
+                using var picker = new SearchPickerDialog("Select Employee", displayList, "EmployeeId", new[] { "EmployeeId" });
                 if (picker.ShowDialog(this) == DialogResult.OK)
                 {
                     _employeeId = picker.SelectedId;
                     dynamic sel = picker.SelectedItem!;
-                    lblEmployee.Text = $"[{_employeeId}] {sel.Name}";
+                    lblCustomer.Text = sel.Name;
                 }
             }
             catch (Exception ex)
