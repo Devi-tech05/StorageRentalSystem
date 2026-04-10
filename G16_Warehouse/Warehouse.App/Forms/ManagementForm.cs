@@ -550,6 +550,8 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Clear();
             dataGrid.Rows.Clear();
 
+            dataGrid.Columns.Add("ContractId", "ID");
+            dataGrid.Columns["ContractId"].Visible = false;
             dataGrid.Columns.Add("Customer", "Customer");
             dataGrid.Columns.Add("Employee", "Employee");
             dataGrid.Columns.Add("Status", "Status");
