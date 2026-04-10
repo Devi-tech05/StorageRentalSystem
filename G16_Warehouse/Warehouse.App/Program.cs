@@ -30,7 +30,7 @@ namespace Warehouse.App
                         LocalStorage.LoggedUsername = loggedInUser?.Username ?? string.Empty;
                     }
 
-                    var mainForm = new CustomerManagementForm(services);
+                    var mainForm = new ManagementForm(services);
 
                     Application.Run(mainForm);
 

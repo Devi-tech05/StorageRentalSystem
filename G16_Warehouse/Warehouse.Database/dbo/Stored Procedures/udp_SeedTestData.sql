@@ -124,4 +124,10 @@ begin
         (3, 3, 20),
         (4, 4, 50),
         (5, 5, 12);
+    insert into dbo.UserRoles (UserId, RoleId) values
+        (1, 1), -- admin -> Admin
+        (2, 2), -- manager -> Manager
+        (3, 3), -- employee1 -> Employee
+        (4, 4), -- employee2 -> Operator
+        (5, 5); -- viewer -> Viewer
 end;

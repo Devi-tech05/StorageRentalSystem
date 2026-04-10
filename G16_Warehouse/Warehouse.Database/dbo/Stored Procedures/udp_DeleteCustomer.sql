@@ -10,6 +10,17 @@ begin
 
         begin tran;
 
+        if exists 
+        (
+            select 1
+            from Contracts
+            where CustomerId = @CustomerId
+        )
+        begin;
+            throw 50002, 'Customer is referenced in table A and cannot be deleted.', 1;
+        end
+
+
         update Customers
         set IsDeleted = 1,
             UpdateDate = getdate()

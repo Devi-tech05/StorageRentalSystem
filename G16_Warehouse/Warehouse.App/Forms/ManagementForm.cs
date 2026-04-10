@@ -15,7 +15,7 @@ using Warehouse.Service.Main;
 
 namespace Warehouse.App.Forms
 {
-    public class CustomerManagementForm : Form
+    public class ManagementForm : Form
     {
         #region Fields
 
@@ -42,7 +42,7 @@ namespace Warehouse.App.Forms
 
         #region Constructor
 
-        public CustomerManagementForm(AppServices service)
+        public ManagementForm(AppServices service)
         {
             _services = service;
             InitializeForm();
@@ -209,8 +209,6 @@ namespace Warehouse.App.Forms
                         treeView.Nodes.Add("categories", "Categories");
                         treeView.Nodes.Add("regions", "Regions");
                         treeView.Nodes.Add("cities", "Cities");
-                        treeView.Nodes.Add("permissions", "Permissions");
-                        treeView.Nodes.Add("roles", "Roles");
                         treeView.Nodes.Add("storages", "Storages");
                     }
                 });
@@ -361,7 +359,8 @@ namespace Warehouse.App.Forms
 
         #region Generic Grid Loader
 
-        private void LoadGrid<T>(IEnumerable<T> data, string search, string[]? hideColumns = null) where T : class
+        private void LoadGrid<T>(IEnumerable<T> data, string search, string[]? hideColumns = null,
+            Dictionary<string, (string header, Func<object?, string> resolve)>? resolvers = null) where T : class
         {
             dataGrid.Columns.Clear();
             dataGrid.Rows.Clear();
@@ -371,7 +370,14 @@ namespace Warehouse.App.Forms
                 .ToArray();
 
             foreach (var prop in properties)
-                dataGrid.Columns.Add(prop.Name, FormatHeader(prop.Name));
+            {
+                string header = resolvers != null && resolvers.TryGetValue(prop.Name, out var r)
+                    ? r.header
+                    : FormatHeader(prop.Name);
+                int idx = dataGrid.Columns.Add(prop.Name, header);
+                if (prop.Name.EndsWith("Id") && prop.Name == typeof(T).Name.Replace("Dto", "") + "Id")
+                    dataGrid.Columns[idx].Visible = false;
+            }
 
             if (!string.IsNullOrEmpty(search))
                 data = data.Where(item => properties.Any(p =>
@@ -382,6 +388,8 @@ namespace Warehouse.App.Forms
                 var values = properties.Select(p =>
                 {
                     var val = p.GetValue(item);
+                    if (resolvers != null && resolvers.TryGetValue(p.Name, out var r))
+                        return r.resolve(val);
                     if (val is DateTime dt) return dt.ToString("yyyy-MM-dd");
                     if (val is bool b) return b ? "Yes" : "No";
                     return val?.ToString() ?? "";
@@ -427,7 +435,17 @@ namespace Warehouse.App.Forms
                             statusIdx == 0
                             || (statusIdx == 1 && d.IsDeleted != true)
                             || (statusIdx == 2 && d.IsDeleted == true)), search); break;
-                    case "cities": LoadGrid(_services.Regions.GetAllCities(), search); break;
+                    case "cities":
+                        {
+                            var regionMap = _services.Regions.GetAll(r => r.RegionId > 0)
+                                .ToDictionary(r => r.RegionId ?? 0, r => r.Name);
+                            var cityResolvers = new Dictionary<string, (string, Func<object?, string>)>
+                            {
+                                ["RegionId"] = ("Region", v => v is int i && regionMap.TryGetValue(i, out var n) ? n : v?.ToString() ?? "")
+                            };
+                            LoadGrid(_services.Regions.GetAllCities(), search, resolvers: cityResolvers);
+                        }
+                        break;
                     case "employees":
                         LoadGrid(_services.Employees.GetAll(d =>
                             statusIdx == 0
@@ -438,21 +456,20 @@ namespace Warehouse.App.Forms
                             statusIdx == 0
                             || (statusIdx == 1 && d.IsDeleted != true)
                             || (statusIdx == 2 && d.IsDeleted == true)), search); break;
-                    case "roles":
-                        LoadGrid(_services.Roles.GetAll(d =>
-                            statusIdx == 0
-                            || (statusIdx == 1 && d.IsDeleted != true)
-                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
                     case "products":
-                        LoadGrid(_services.Products.GetAll(d =>
-                            statusIdx == 0
-                            || (statusIdx == 1 && d.IsDeleted != true)
-                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
-                    case "permissions":
-                        LoadGrid(_services.Permissions.GetAll(d =>
-                            statusIdx == 0
-                            || (statusIdx == 1 && d.IsDeleted != true)
-                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
+                        {
+                            var catMap = _services.Categories.GetAll(c => c.CategoryId > 0)
+                                .ToDictionary(c => c.CategoryId ?? 0, c => c.CategoryName);
+                            var prodResolvers = new Dictionary<string, (string, Func<object?, string>)>
+                            {
+                                ["CategoryId"] = ("Category", v => v is int i && catMap.TryGetValue(i, out var n) ? n : v?.ToString() ?? "")
+                            };
+                            LoadGrid(_services.Products.GetAll(d =>
+                                statusIdx == 0
+                                || (statusIdx == 1 && d.IsDeleted != true)
+                                || (statusIdx == 2 && d.IsDeleted == true)), search, resolvers: prodResolvers);
+                        }
+                        break;
                 }
 
                 statusConnection.Text = "● Connected";
@@ -475,20 +492,15 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Clear();
             dataGrid.Rows.Clear();
 
-            dataGrid.Columns.Add("CustomerId", "ID");
             dataGrid.Columns.Add("Type", "Type");
             dataGrid.Columns.Add("Name", "Name");
             dataGrid.Columns.Add("Phone", "Phone");
             dataGrid.Columns.Add("Email", "Email");
             dataGrid.Columns.Add("IdNumber", "Personal / Tax ID");
             dataGrid.Columns.Add("CreateDate", "Created");
-            if (LocalStorage.LoggedUsername == "admin") dataGrid.Columns.Add("Status", "Status");
 
             bool isAdmin = LocalStorage.LoggedUsername == "admin";
-            var customers = _services.Customers.GetAll(d =>
-                statusIdx == 0 ||
-                (statusIdx == 1 && d.IsDeleted != true) ||
-                (statusIdx == 2 && d.IsDeleted == true)).ToList();
+            var customers = _services.Customers.GetAll(d => d.IsDeleted == false).ToList();
 
             if (tabIdx == 1) customers = customers.Where(c => !c.CustomerType).ToList();
             if (tabIdx == 2) customers = customers.Where(c => c.CustomerType).ToList();
@@ -514,7 +526,7 @@ namespace Warehouse.App.Forms
                     !(c.Phone?.ToLower().Contains(search) ?? false))
                     continue;
 
-                dataGrid.Rows.Add(c.CustomerId, c.CustomerType ? "Legal" : "Physical",
+                dataGrid.Rows.Add(c.CustomerType ? "Legal" : "Physical",
                     name, c.Phone, c.Email, idNumber,
                     c.CreateDate?.ToString("yyyy-MM-dd"),
                     c.IsDeleted == true ? "Deleted" : "Active");
@@ -527,9 +539,8 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Clear();
             dataGrid.Rows.Clear();
 
-            dataGrid.Columns.Add("ContractId", "ID");
-            dataGrid.Columns.Add("CustomerId", "Customer ID");
-            dataGrid.Columns.Add("EmployeeId", "Employee ID");
+            dataGrid.Columns.Add("Customer", "Customer");
+            dataGrid.Columns.Add("Employee", "Employee");
             dataGrid.Columns.Add("Status", "Status");
             dataGrid.Columns.Add("CreateDate", "Created");
 
@@ -539,11 +550,34 @@ namespace Warehouse.App.Forms
             if (tabIdx == 2) contracts = contracts.Where(c => c.ContractStatus == 2).ToList();
             if (tabIdx == 3) contracts = contracts.Where(c => c.ContractStatus == 3).ToList();
 
+            var empMap = _services.Employees.GetAll(e => e.EmployeeId > 0)
+                .ToDictionary(e => e.EmployeeId, e => $"{e.FirstName} {e.LastName}");
+
+            string CustomerName(int customerId)
+            {
+                try
+                {
+                    var p = _services.Customers.GetPhysical(customerId);
+                    if (p != null) return $"{p.FirstName} {p.LastName}";
+                    var l = _services.Customers.GetLegal(customerId);
+                    if (l != null) return l.Name;
+                }
+                catch { }
+                return customerId.ToString();
+            }
+
             foreach (var c in contracts)
             {
                 string st = c.ContractStatus switch { 1 => "Pending", 2 => "Active", 3 => "Completed", 4 => "Cancelled", _ => "Unknown" };
-                if (!string.IsNullOrEmpty(search) && !st.ToLower().Contains(search) && !c.ContractId.ToString()!.Contains(search)) continue;
-                dataGrid.Rows.Add(c.ContractId, c.CustomerId, c.EmployeeId, st, c.CreateDate?.ToString("yyyy-MM-dd"));
+                string custName = CustomerName(c.CustomerId);
+                string empName = empMap.TryGetValue(c.EmployeeId, out var en) ? en : c.EmployeeId.ToString();
+
+                if (!string.IsNullOrEmpty(search)
+                    && !st.ToLower().Contains(search)
+                    && !custName.ToLower().Contains(search)
+                    && !empName.ToLower().Contains(search)) continue;
+
+                dataGrid.Rows.Add(c.ContractId, custName, empName, st, c.CreateDate?.ToString("yyyy-MM-dd"));
             }
             statusRecords.Text = $"{dataGrid.Rows.Count} records found";
         }
@@ -554,6 +588,7 @@ namespace Warehouse.App.Forms
             dataGrid.Rows.Clear();
 
             dataGrid.Columns.Add("StorageId", "ID");
+            dataGrid.Columns["StorageId"].Visible = false;
             dataGrid.Columns.Add("Name", "Name");
             dataGrid.Columns.Add("Status", "Status");
             dataGrid.Columns.Add("City", "City");
@@ -965,16 +1000,6 @@ namespace Warehouse.App.Forms
                 "categories" => new Dictionary<string, object>
                 {
                     { "CategoryName", "Test Category" }
-                },
-                "roles" => new Dictionary<string, object>
-                {
-                    { "Name", "Test Role" }
-                },
-                "permissions" => new Dictionary<string, object>
-                {
-                    { "Name", "Test Permission" },
-                    { "Description", "Debug test permission" },
-                    { "PermissionKey", "100" }
                 },
                 "storages" => new Dictionary<string, object>
                 {

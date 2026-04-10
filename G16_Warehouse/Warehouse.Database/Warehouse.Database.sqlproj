@@ -163,6 +163,7 @@
     <Build Include="dbo\Stored Procedures\udp_UnassignRoleFromUser.sql" />
     <Build Include="dbo\Stored Procedures\udp_AssignRoleToUser.sql" />
     <Build Include="dbo\Stored Procedures\udp_UpdateLoginHistory.sql" />
+    <Build Include="dbo\Stored Procedures\udp_ClearAllTables.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Dev.Database.publish.xml" />

@@ -237,7 +237,7 @@ namespace Warehouse.App
             grp.Size = new Size(maxWidth, innerY + 10);
             this.Controls.Add(grp);
 
-            y = grp.Bottom + 6;
+            y = grp.Bottom + 2;
 
             // Buttons
             var btnSave = new Button
@@ -265,7 +265,7 @@ namespace Warehouse.App
             this.AcceptButton = btnSave;
             this.CancelButton = btnCancel;
 
-            this.ClientSize = new Size(maxWidth + 24, y + 38);
+            this.ClientSize = new Size(maxWidth + 24, y + 30);
         }
 
         public Dictionary<string, object?> GetValues()
