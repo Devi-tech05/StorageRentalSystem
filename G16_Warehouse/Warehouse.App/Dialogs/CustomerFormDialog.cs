@@ -27,7 +27,7 @@ namespace Warehouse.App.Dialogs
         {
             bool isEdit = customer != null;
             this.Text = isEdit ? "Edit Customer" : "Add Customer";
-            this.Size = new Size(420, 430);
+            this.Size = new Size(420, 390);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false; this.MinimizeBox = false;
             this.StartPosition = FormStartPosition.CenterParent;

@@ -492,12 +492,15 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Clear();
             dataGrid.Rows.Clear();
 
+            dataGrid.Columns.Add("CustomerId", "ID");
+            dataGrid.Columns["CustomerId"].Visible = false;
             dataGrid.Columns.Add("Type", "Type");
             dataGrid.Columns.Add("Name", "Name");
             dataGrid.Columns.Add("Phone", "Phone");
             dataGrid.Columns.Add("Email", "Email");
             dataGrid.Columns.Add("IdNumber", "Personal / Tax ID");
             dataGrid.Columns.Add("CreateDate", "Created");
+            dataGrid.Columns.Add("Status", "Status");
 
             bool isAdmin = LocalStorage.LoggedUsername == "admin";
             var customers = _services.Customers.GetAll(d => d.IsDeleted == false).ToList();
@@ -526,7 +529,7 @@ namespace Warehouse.App.Forms
                     !(c.Phone?.ToLower().Contains(search) ?? false))
                     continue;
 
-                dataGrid.Rows.Add(c.CustomerType ? "Legal" : "Physical",
+                dataGrid.Rows.Add(c.CustomerId, c.CustomerType ? "Legal" : "Physical",
                     name, c.Phone, c.Email, idNumber,
                     c.CreateDate?.ToString("yyyy-MM-dd"),
                     c.IsDeleted == true ? "Deleted" : "Active");
@@ -758,13 +761,28 @@ namespace Warehouse.App.Forms
 
         #region Edit Operations
 
+        private int GetSelectedId()
+        {
+            var row = dataGrid.SelectedRows[0];
+            foreach (DataGridViewColumn col in dataGrid.Columns)
+            {
+                if (col.Name.EndsWith("Id"))
+                {
+                    var val = row.Cells[col.Name].Value;
+                    if (val != null && int.TryParse(val.ToString(), out int id))
+                        return id;
+                }
+            }
+            return Convert.ToInt32(row.Cells[0].Value);
+        }
+
         private void OpenEditDialog()
         {
             if (dataGrid.SelectedRows.Count == 0) return;
 
             try
             {
-                int id = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
+                int id = GetSelectedId();
 
                 switch (currentSection)
                 {
@@ -773,7 +791,7 @@ namespace Warehouse.App.Forms
                     case "cities": GenericEdit("cities", "City", i => _services.Regions.GetCity(i), e => _services.Cities.Update(e)); break;
                     case "storages": GenericEdit("storages", "Storage", i => _services.Storages.Get(i), e => _services.Storages.Update(e)); break;
                     case "employees":
-                        int empId = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
+                        int empId = GetSelectedId();
                         var emp = _services.Employees.Get(empId);
                         if (emp == null) return;
                         using (var dlg = new EmployeeEditDialog(emp, _services))
@@ -841,7 +859,7 @@ namespace Warehouse.App.Forms
         private void DeleteSelected()
         {
             if (dataGrid.SelectedRows.Count == 0) return;
-            int id = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
+            int id = GetSelectedId();
 
             if (MessageBox.Show("Are you sure?", "Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
 
@@ -945,7 +963,7 @@ namespace Warehouse.App.Forms
             if (dataGrid.SelectedRows.Count == 0) 
                 return;
 
-            int id = Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
+            int id = GetSelectedId();
             var entity = getter(id);
 
             if (entity == null) 

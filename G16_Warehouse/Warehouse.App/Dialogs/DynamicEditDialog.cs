@@ -237,18 +237,17 @@ namespace Warehouse.App
             grp.Size = new Size(maxWidth, innerY + 10);
             this.Controls.Add(grp);
 
-            y = grp.Bottom + 2;
+            y = grp.Bottom + 6;
 
             // Buttons
             var btnSave = new Button
             {
                 Text = existingEntity != null ? "Update" : "Save",
                 Size = new Size(80, 30),
-                Location = new Point(maxWidth - 56, y),
-                DialogResult = DialogResult.OK,
+                Location = new Point(maxWidth - 65, y),
+                DialogResult = DialogResult.Cancel,
                 BackColor = Color.FromArgb(26, 93, 184),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                ForeColor = Color.White
             };
             btnSave.FlatAppearance.BorderSize = 0;
 
@@ -265,7 +264,7 @@ namespace Warehouse.App
             this.AcceptButton = btnSave;
             this.CancelButton = btnCancel;
 
-            this.ClientSize = new Size(maxWidth + 24, y + 30);
+            this.ClientSize = new Size(maxWidth + 30, y + 40);
         }
 
         public Dictionary<string, object?> GetValues()
