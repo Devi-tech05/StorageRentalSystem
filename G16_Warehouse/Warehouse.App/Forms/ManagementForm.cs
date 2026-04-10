@@ -65,11 +65,6 @@ namespace Warehouse.App.Forms
             this.Font = new Font("Segoe UI", 9F);
             this.BackColor = Color.FromArgb(240, 240, 240);
         }
-
-        #endregion
-
-        #region Menu Strip
-
         private void BuildMenuStrip()
         {
             menuStrip = new MenuStrip { BackColor = Color.FromArgb(245, 245, 245) };
@@ -95,11 +90,6 @@ namespace Warehouse.App.Forms
             this.MainMenuStrip = menuStrip;
             this.Controls.Add(menuStrip);
         }
-
-        #endregion
-
-        #region Tool Strip
-
         private void BuildToolStrip()
         {
             toolStrip = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden, BackColor = Color.FromArgb(245, 245, 245) };
@@ -144,7 +134,6 @@ namespace Warehouse.App.Forms
             LoggedOut = true;
             this.Close();
         }
-
         #endregion
 
         #region Layout
@@ -301,7 +290,6 @@ namespace Warehouse.App.Forms
                     OpenEditDialog();
                 }
             };
-            dataGrid.CellFormatting += DataGrid_CellFormatting;
         }
 
         private void BuildStatusStrip()
@@ -313,10 +301,6 @@ namespace Warehouse.App.Forms
             statusStrip.Items.AddRange(new ToolStripItem[] { statusConnection, statusRecords, statusSelection });
             this.Controls.Add(statusStrip);
         }
-
-        #endregion
-
-        #region Tree View Selection
 
         private void TreeView_AfterSelect(object? sender, TreeViewEventArgs e)
         {
@@ -365,7 +349,7 @@ namespace Warehouse.App.Forms
 
         #endregion
 
-        #region Generic Grid Loader
+        #region Grid Loader
 
         private void LoadGrid<T>(IEnumerable<T> data, string search, string[]? hideColumns = null,
             Dictionary<string, (string header, Func<object?, string> resolve)>? resolvers = null) where T : class
@@ -419,10 +403,6 @@ namespace Warehouse.App.Forms
             }
             return sb.ToString();
         }
-
-        #endregion
-
-        #region Load Grid For Section
 
         private void LoadGridForSection(string section)
         {
@@ -490,10 +470,6 @@ namespace Warehouse.App.Forms
                 MessageBox.Show($"Database error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-        #endregion
-
-        #region Custom Grid Loaders (Customers, Contracts, Storages)
 
         private void LoadCustomersGrid(string search, int tabIdx, int statusIdx)
         {
@@ -642,38 +618,7 @@ namespace Warehouse.App.Forms
 
         #endregion
 
-        #region Cell Formatting
-
-        private void DataGrid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
-        {
-            var col = dataGrid.Columns[e.ColumnIndex].Name;
-            var val = e.Value?.ToString();
-            if (val == null) return;
-
-            if (col is "Status" or "IsDeleted")
-            {
-                var (color, bold) = val switch
-                {
-                    "Active" or "No" => (Color.FromArgb(46, 125, 15), true),
-                    "Deleted" or "Yes" or "Cancelled" => (Color.FromArgb(183, 28, 28), true),
-                    "Pending" => (Color.FromArgb(200, 150, 0), true),
-                    "Completed" => (Color.FromArgb(100, 100, 100), true),
-                    _ => (Color.Black, false)
-                };
-                e.CellStyle!.ForeColor = color;
-                if (bold) e.CellStyle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            }
-            else if (col is "Type" or "CustomerType")
-            {
-                e.CellStyle!.ForeColor = val is "Physical" or "No"
-                    ? Color.FromArgb(26, 93, 184)
-                    : Color.FromArgb(46, 125, 15);
-            }
-        }
-
-        #endregion
-
-        #region Add Operations
+        #region Operations
 
         private void OpenAddDialog()
         {
@@ -766,11 +711,6 @@ namespace Warehouse.App.Forms
                 MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-        #endregion
-
-        #region Edit Operations
-
         private int GetSelectedId()
         {
             return Convert.ToInt32(dataGrid.SelectedRows[0].Cells[0].Value);
@@ -851,10 +791,6 @@ namespace Warehouse.App.Forms
                 MessageBox.Show($"Error editing customer: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-        #endregion
-
-        #region Delete Operations
 
         private void DeleteSelected()
         {
@@ -1041,6 +977,3 @@ namespace Warehouse.App.Forms
         #endregion
     }
 }
-
-
-

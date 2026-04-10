@@ -245,7 +245,7 @@ namespace Warehouse.App
                 Text = existingEntity != null ? "Update" : "Save",
                 Size = new Size(80, 30),
                 Location = new Point(maxWidth - 65, y),
-                DialogResult = DialogResult.Cancel,
+                DialogResult = DialogResult.OK,
                 BackColor = Color.FromArgb(26, 93, 184),
                 ForeColor = Color.White
             };
