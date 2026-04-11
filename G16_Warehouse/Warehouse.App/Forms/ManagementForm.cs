@@ -288,6 +288,29 @@ namespace Warehouse.App.Forms
                     OpenEditDialog();
                 }
             };
+            dataGrid.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+                if (dataGrid.Columns[e.ColumnIndex].Name != "Status") return;
+
+                var text = e.Value?.ToString();
+                Color fore = text switch
+                {
+                    "Active"      or "Available"   => Color.FromArgb(21, 128, 61),
+                    "Pending"     or "Maintenance" => Color.FromArgb(146, 64, 14),
+                    "Completed"   or "Rented"      => Color.FromArgb(30, 64, 175),
+                    "Cancelled"                    => Color.FromArgb(127, 29, 29),
+                    "Deleted"                      => Color.FromArgb(107, 114, 128),
+                    _                              => Color.Empty
+                };
+
+                if (fore != Color.Empty)
+                {
+                    e.CellStyle.ForeColor = fore;
+                    e.CellStyle.SelectionForeColor = fore;
+                    e.CellStyle.Font = new Font(dataGrid.Font, FontStyle.Bold);
+                }
+            };
         }
 
         private void BuildStatusStrip()
@@ -355,8 +378,9 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Clear();
             dataGrid.Rows.Clear();
 
+            var alwaysHide = new[] { "IsDeleted", "UpdateDate" };
             var properties = typeof(T).GetProperties()
-                .Where(p => hideColumns == null || !hideColumns.Contains(p.Name))
+                .Where(p => !alwaysHide.Contains(p.Name) && (hideColumns == null || !hideColumns.Contains(p.Name)))
                 .ToArray();
 
             foreach (var prop in properties)
