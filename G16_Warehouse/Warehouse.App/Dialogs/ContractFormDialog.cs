@@ -126,16 +126,8 @@ namespace Warehouse.App
                 }
             };
 
-            // Storage column with picker
-            var colStorage = new DataGridViewTextBoxColumn { Name = "StorageName", HeaderText = "Storage", ReadOnly = true };
-            var colStorageId = new DataGridViewTextBoxColumn { Name = "StorageId", HeaderText = "Storage ID", Width = 70 };
-            var colPrice = new DataGridViewTextBoxColumn { Name = "Price", HeaderText = "Price" };
-            var colProduct = new DataGridViewTextBoxColumn { Name = "ProductName", HeaderText = "Product", ReadOnly = true };
-            var colProductId = new DataGridViewTextBoxColumn { Name = "ProductId", HeaderText = "Product ID", Width = 70 };
-            var colQuantity = new DataGridViewTextBoxColumn { Name = "Quantity", HeaderText = "Quantity" };
             var colPickStorage = new DataGridViewButtonColumn { Name = "PickStorage", HeaderText = "", Text = "...", UseColumnTextForButtonValue = true, Width = 30 };
             var colPickProduct = new DataGridViewButtonColumn { Name = "PickProduct", HeaderText = "", Text = "...", UseColumnTextForButtonValue = true, Width = 30 };
-
             var colSId = new DataGridViewTextBoxColumn { Name = "StorageId", Visible = false };
             var colPId = new DataGridViewTextBoxColumn { Name = "ProductId", Visible = false };
 
@@ -267,7 +259,7 @@ namespace Warehouse.App
                 {
                     _employeeId = picker.SelectedId;
                     dynamic sel = picker.SelectedItem!;
-                    lblCustomer.Text = sel.Name;
+                    lblEmployee.Text = $"[{_employeeId}] {sel.Name}";
                 }
             }
             catch (Exception ex)

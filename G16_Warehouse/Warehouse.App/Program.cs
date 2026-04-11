@@ -17,7 +17,6 @@ namespace Warehouse.App
                 try
                 {
                     using var connection = new SqlConnection(ConfigurationManager.ConnectionString);
-                    //connection.Open();
 
                     var services = new AppServices(connection);
 

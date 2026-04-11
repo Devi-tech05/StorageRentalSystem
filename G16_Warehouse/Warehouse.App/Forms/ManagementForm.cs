@@ -108,12 +108,10 @@ namespace Warehouse.App.Forms
 
             var btnLogout = new ToolStripButton("  Logout") { DisplayStyle = ToolStripItemDisplayStyle.ImageAndText };
             btnLogout.Click += (s, e) => Logout();
-            toolStrip.Items.Add(new ToolStripSeparator());
-            toolStrip.Items.Add(btnLogout);
-
 
             toolStrip.Items.AddRange(new ToolStripItem[] {
-                btnAdd, new ToolStripSeparator(), btnEdit, btnDelete, new ToolStripSeparator(), btnRefresh
+                btnAdd, new ToolStripSeparator(), btnEdit, btnDelete, new ToolStripSeparator(), btnRefresh,
+                new ToolStripSeparator(), btnLogout
             });
             this.Controls.Add(toolStrip);
         }
@@ -486,7 +484,6 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Add("CreateDate", "Created");
             dataGrid.Columns.Add("Status", "Status");
 
-            bool isAdmin = LocalStorage.LoggedUsername == "admin";
             var customers = _services.Customers.GetAll(d => d.IsDeleted == false).ToList();
 
             if (tabIdx == 1) customers = customers.Where(c => !c.CustomerType).ToList();
@@ -585,7 +582,6 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Add("Capacity", "Capacity");
             dataGrid.Columns.Add("Price", "Price");
             dataGrid.Columns.Add("CreateDate", "Created");
-            if (LocalStorage.LoggedUsername == "admin") dataGrid.Columns.Add("IsDeleted", "Status");
 
             var storages = _services.Storages.GetAll(d =>
                 statusIdx == 0 ||
@@ -601,7 +597,7 @@ namespace Warehouse.App.Forms
                 string statusName = s.Status switch { 1 => "Available", 2 => "Rented", 3 => "Maintenance", _ => "Unknown" };
 
                 string cityName = "";
-                try {var city = _services.Regions.GetCity(s.CityId);}
+                try { var city = _services.Regions.GetCity(s.CityId); cityName = city?.Name ?? s.CityId.ToString(); }
                 catch { cityName = s.CityId.ToString(); }
 
                 if (!string.IsNullOrEmpty(search) &&
