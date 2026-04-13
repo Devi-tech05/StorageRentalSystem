@@ -7,5 +7,5 @@ begin
     select * from Products
     where ProductId = @ProductId
        and IsDeleted = 0;
-
+	return 0;
 end

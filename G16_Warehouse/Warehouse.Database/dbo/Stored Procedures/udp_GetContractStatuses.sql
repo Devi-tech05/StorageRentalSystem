@@ -7,5 +7,5 @@ begin
 	select * from ContractStatuses
 	where ContractStatusId = @ContractStatusId
 	and IsDeleted=0	;
-
+	return 0;
 end;

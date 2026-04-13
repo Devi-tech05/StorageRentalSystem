@@ -7,5 +7,5 @@ begin
 
 	select * from ContractDetails
 	where ContractDetailId = @ContractDetailId;
-
+	return 0;
 end

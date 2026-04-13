@@ -8,4 +8,5 @@ begin
     where CityId = @CityId
       and IsDeleted = 0;
 
+	return 0;
 end

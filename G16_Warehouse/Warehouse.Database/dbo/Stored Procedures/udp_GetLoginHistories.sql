@@ -6,5 +6,5 @@ begin
 
 	select * from LoginHistory
 	where LoginHistoryId = @LoginHistoryId;
-
+	return 0;
 end;

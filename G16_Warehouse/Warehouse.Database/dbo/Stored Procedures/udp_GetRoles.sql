@@ -7,6 +7,6 @@ begin
     select * from Roles
     where RoleId = @RoleId
        and IsDeleted = 0;
-
+	return 0;
 end
 

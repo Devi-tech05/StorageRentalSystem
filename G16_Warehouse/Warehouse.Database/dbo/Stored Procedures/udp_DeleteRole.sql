@@ -7,6 +7,7 @@ begin
     begin try
         if @RoleId is null or @RoleId <= 0
             raiserror('RoleId must be a positive integer.', 16, 1);
+            return 1;
 
         begin tran;
 
@@ -18,6 +19,7 @@ begin
 
         if @@rowcount = 0
             raiserror('Role not found.', 16, 1);
+            return -1;
 
         commit;
         return 0;

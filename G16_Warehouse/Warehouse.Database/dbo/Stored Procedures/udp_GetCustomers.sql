@@ -8,5 +8,5 @@ begin
     from Customers
     where CustomerId = @CustomerId
        and IsDeleted = 0;
-    
+	return 0;    
 end

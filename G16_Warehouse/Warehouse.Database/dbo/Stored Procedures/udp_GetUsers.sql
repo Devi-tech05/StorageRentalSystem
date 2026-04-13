@@ -8,4 +8,5 @@ select *
 from Users
 where EmployeeId = @EmployeeId
   and IsDeleted = 0;
+return 0;
 end

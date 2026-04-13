@@ -8,5 +8,5 @@ begin
 
 	join Customers as c on l.CustomerId = c.CustomerId
 	where c.CustomerId = @LegalCustomerID and c.IsDeleted = 0;
-
+	return 0;
 end;

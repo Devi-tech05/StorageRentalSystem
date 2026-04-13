@@ -7,5 +7,5 @@ begin
     select * from Storages
     where StorageId = @StorageId
       and IsDeleted = 0;
-   
+	return 0;   
 end
