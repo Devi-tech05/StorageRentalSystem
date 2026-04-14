@@ -11,6 +11,13 @@ begin
                 return 1;
             end
         begin transaction;
+        if exists (select 1
+                   from   Cities
+                   join Regions on Cities.RegionId = Regions.RegionId
+                   where  Regions.RegionId = @RegionId and Cities.IsDeleted = 0)
+            begin;
+                throw 50004, 'Region has cities linked to it and cannot be deleted.', 1;
+            end
         update Regions
         set    IsDeleted  = 1,
                UpdateDate = getdate()

@@ -11,6 +11,13 @@ begin
                 return 1;
             end
         begin transaction;
+        if exists (select 1
+                   from   ContractDetails
+                   join Storages on ContractDetails.StorageId = Storages.StorageId
+                   where  Storages.StorageId = @StorageId and Storages.IsDeleted = 0)
+            begin;
+                throw 50006, 'Storage is linked to one or more contract details and cannot be deleted.', 1;
+            end
         update Storages
         set    IsDeleted  = 1,
                UpdateDate = getdate()

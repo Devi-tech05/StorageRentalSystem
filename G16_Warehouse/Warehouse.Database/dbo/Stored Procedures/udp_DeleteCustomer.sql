@@ -6,12 +6,15 @@ begin
     begin try
         if @CustomerId is null
            or @CustomerId <= 0
-            raiserror ('CustomerId must be a positive integer.', 16, 1);
-        return 1;
+            begin
+                raiserror ('CustomerId must be a positive integer.', 16, 1);
+                return 1;
+            end
         begin transaction;
         if exists (select 1
                    from   Contracts
-                   where  CustomerId = @CustomerId)
+                   join   Customers on Contracts.CustomerId = Customers.CustomerId
+                   where  Customers.CustomerId = @CustomerId)
             begin;
                 throw 50002, 'Customer is referenced in table A and cannot be deleted.', 1;
             end

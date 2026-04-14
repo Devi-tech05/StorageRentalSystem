@@ -11,6 +11,14 @@ begin
                 return 1;
             end
         begin transaction;
+        if exists (select 1
+                   from   Contracts
+                   join Employees on Contracts.EmployeeId = Employees.EmployeeId
+                   where  Employees.EmployeeId = @EmployeeId)
+            begin;
+                throw 50003, 'Employee is assigned to one or more contracts and cannot be deleted.', 1;
+            end
+
         update Employees
         set    IsDeleted  = 1,
                UpdateDate = getdate()
@@ -24,9 +32,12 @@ begin
         commit transaction;
         return 0;
     end try
+
     begin catch
         if @@trancount > 0
             rollback;
         throw;
-    end catch
+    end 
+
+    catch
 end

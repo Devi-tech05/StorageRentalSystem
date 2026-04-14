@@ -441,10 +441,7 @@ namespace Warehouse.App.Forms
                     case "contracts": LoadContractsGrid(search, tabIdx); break;
                     case "storages": LoadStoragesGrid(search, tabIdx, statusIdx); break;
                     case "regions":
-                        LoadGrid(_services.Regions.GetAll(d =>
-                            statusIdx == 0
-                            || (statusIdx == 1 && d.IsDeleted != true)
-                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
+                        LoadGrid(_services.Regions.GetAll(d => d.IsDeleted == false), search); break;
                     case "cities":
                         {
                             var regionMap = _services.Regions.GetAll(r => r.RegionId > 0)
@@ -457,15 +454,9 @@ namespace Warehouse.App.Forms
                         }
                         break;
                     case "employees":
-                        LoadGrid(_services.Employees.GetAll(d =>
-                            statusIdx == 0
-                            || (statusIdx == 1 && d.IsDeleted != true)
-                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
+                        LoadGrid(_services.Employees.GetAll(d => d.IsDeleted == false), search); break;
                     case "categories":
-                        LoadGrid(_services.Categories.GetAll(d =>
-                            statusIdx == 0
-                            || (statusIdx == 1 && d.IsDeleted != true)
-                            || (statusIdx == 2 && d.IsDeleted == true)), search); break;
+                        LoadGrid(_services.Categories.GetAll(d => d.IsDeleted == false), search); break;
                     case "products":
                         {
                             var catMap = _services.Categories.GetAll(c => c.CategoryId > 0)
@@ -474,10 +465,7 @@ namespace Warehouse.App.Forms
                             {
                                 ["CategoryId"] = ("Category", v => v is int i && catMap.TryGetValue(i, out var n) ? n : v?.ToString() ?? "")
                             };
-                            LoadGrid(_services.Products.GetAll(d =>
-                                statusIdx == 0
-                                || (statusIdx == 1 && d.IsDeleted != true)
-                                || (statusIdx == 2 && d.IsDeleted == true)), search, resolvers: prodResolvers);
+                            LoadGrid(_services.Products.GetAll(d => d.IsDeleted == false), search, resolvers: prodResolvers);
                         }
                         break;
                 }
@@ -832,6 +820,21 @@ namespace Warehouse.App.Forms
                     case "products": _services.Products.Delete(id); break;
                 }
                 LoadGridForSection(currentSection);
+            }
+            catch (Microsoft.Data.SqlClient.SqlException sqlEx) when (sqlEx.Number == 547 || sqlEx.Number >= 50000)
+            {
+                string entity = currentSection switch
+                {
+                    "customers"  => "This customer has existing contracts and cannot be deleted.",
+                    "employees"  => "This employee is assigned to one or more contracts and cannot be deleted.",
+                    "categories" => "This category is used by one or more products and cannot be deleted.",
+                    "regions"    => "This region has cities linked to it and cannot be deleted.",
+                    "cities"     => "This city is linked to customers or employees and cannot be deleted.",
+                    "products"   => "This product is part of one or more contracts and cannot be deleted.",
+                    "storages"   => "This storage unit is linked to active contract details and cannot be deleted.",
+                    _            => "This record is referenced by other data and cannot be deleted."
+                };
+                MessageBox.Show(entity, "Cannot Delete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex) { MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         }

@@ -11,6 +11,13 @@ begin
                 return 1;
             end
         begin transaction;
+        if exists (select 1
+                   from   Storages
+                   join  Cities on Storages.CityId = Cities.CityId
+                   where  Cities.CityId = @CityId and Storages.IsDeleted = 0)
+            begin;
+                throw 50005, 'City has storages linked to it and cannot be deleted.', 1;
+            end
         update Cities
         set    IsDeleted  = 1,
                UpdateDate = getdate()

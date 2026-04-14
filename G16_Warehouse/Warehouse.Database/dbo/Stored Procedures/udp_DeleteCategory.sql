@@ -11,6 +11,13 @@ begin
                 return -1;
             end
         begin transaction;
+        if exists (select 1
+                   from   Products
+                   join Categories on Products.CategoryId = Categories.CategoryId
+                   where  Categories.CategoryId = @CategoryId and Products.IsDeleted = 0)   
+            begin;
+                throw 50007, 'Category has products linked to it and cannot be deleted.', 1;
+            end
         update Categories
         set    IsDeleted  = 1,
                UpdateDate = getdate()

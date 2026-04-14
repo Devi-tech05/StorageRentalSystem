@@ -11,6 +11,13 @@ begin
                 return 1;
             end
         begin transaction;
+        if exists (select 1
+                   from   StorageDetails
+                   join Products on StorageDetails.ProductId = Products.ProductId
+                   where  Products.ProductId = @ProductId)
+            begin;
+                throw 50008, 'Product is used in one or more storage records and cannot be deleted.', 1;
+            end
         update Products
         set    IsDeleted  = 1,
                UpdateDate = getdate()

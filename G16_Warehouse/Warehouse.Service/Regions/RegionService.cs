@@ -21,6 +21,6 @@ internal class RegionService : CrudService<RegionDto>, IRegionService
 
     public IEnumerable<CityDto> GetAllCities()
     {
-        return _uow.CityRepository.Load(c => c.CityId > 0);
+        return _uow.CityRepository.Load(c => c.IsDeleted == false);
     }
 }
