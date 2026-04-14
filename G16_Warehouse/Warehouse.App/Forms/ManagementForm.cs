@@ -32,6 +32,7 @@ namespace Warehouse.App.Forms
         private DataGridView dataGrid = null!;
         private TextBox searchBox = null!;
         private ComboBox statusFilter = null!;
+
         private StatusStrip statusStrip = null!;
         private ToolStripStatusLabel statusConnection = null!, statusRecords = null!, statusSelection = null!;
         private ToolStripButton btnAdd = null!;
@@ -222,12 +223,11 @@ namespace Warehouse.App.Forms
             statusFilter = new ComboBox
             {
                 Dock = DockStyle.Right,
-                Width = 90,
+                Width = 130,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Font = new Font("Segoe UI", 8.5F)
+                Font = new Font("Segoe UI", 8.5F),
+                Visible = false
             };
-            statusFilter.Items.AddRange(new object[] { "All", "Active", "Deleted" });
-            statusFilter.SelectedIndex = 0;
             statusFilter.SelectedIndexChanged += (s, e) => LoadGridForSection(currentSection);
 
             searchBox = new TextBox
@@ -430,7 +430,7 @@ namespace Warehouse.App.Forms
         {
             string search = searchBox?.Text?.ToLower() ?? "";
             int tabIdx = tabControl?.SelectedIndex ?? 0;
-            int statusIdx = statusFilter?.SelectedIndex ?? 0; // 0=All, 1=Active, 2=Deleted
+            int statusIdx = 0; // always All
 
             try
             {
