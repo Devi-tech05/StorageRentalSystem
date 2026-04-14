@@ -595,10 +595,7 @@ namespace Warehouse.App.Forms
             dataGrid.Columns.Add("Price", "Price");
             dataGrid.Columns.Add("CreateDate", "Created");
 
-            var storages = _services.Storages.GetAll(d =>
-                statusIdx == 0 ||
-                (statusIdx == 1 && d.IsDeleted != true) ||
-                (statusIdx == 2 && d.IsDeleted == true)).ToList();
+            var storages = _services.Storages.GetAll(d => d.IsDeleted == false).ToList();
 
             if (tabIdx == 1) storages = storages.Where(s => s.Status == 1).ToList();
             if (tabIdx == 2) storages = storages.Where(s => s.Status == 2).ToList();
