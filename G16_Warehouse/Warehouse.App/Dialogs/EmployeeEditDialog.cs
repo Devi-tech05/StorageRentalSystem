@@ -130,13 +130,32 @@ namespace Warehouse.App
                 Text = "Update",
                 Size = new Size(80, 30),
                 Location = new Point(332, y),
-                DialogResult = DialogResult.OK,
                 BackColor = Color.FromArgb(26, 93, 184),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat
             };
             btnSave.FlatAppearance.BorderSize = 0;
-            btnSave.Click += (s, e) => SaveChanges();
+            btnSave.Click += (s, e) =>
+            {
+                if (string.IsNullOrWhiteSpace(txtFirstName.Text))
+                {
+                    MessageBox.Show("First name is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(txtLastName.Text))
+                {
+                    MessageBox.Show("Last name is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(txtPersonalId.Text))
+                {
+                    MessageBox.Show("Personal ID is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                SaveChanges();
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            };
 
             var btnCancel = new Button
             {

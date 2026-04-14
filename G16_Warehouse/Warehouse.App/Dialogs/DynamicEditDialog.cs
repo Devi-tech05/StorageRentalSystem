@@ -76,9 +76,12 @@ namespace Warehouse.App
                     continue;
 
                 // Label
+                string labelText = FormatHeader(prop.Name);
+                if (_pickers != null && _pickers.ContainsKey(prop.Name) && labelText.EndsWith(" Id"))
+                    labelText = labelText[..^3];
                 var label = new Label
                 {
-                    Text = FormatHeader(prop.Name),
+                    Text = labelText,
                     Location = new Point(12, innerY),
                     AutoSize = true,
                     Font = new Font("Segoe UI", 8.5F),
@@ -245,11 +248,47 @@ namespace Warehouse.App
                 Text = existingEntity != null ? "Update" : "Save",
                 Size = new Size(80, 30),
                 Location = new Point(maxWidth - 65, y),
-                DialogResult = DialogResult.OK,
                 BackColor = Color.FromArgb(26, 93, 184),
                 ForeColor = Color.White
             };
             btnSave.FlatAppearance.BorderSize = 0;
+            btnSave.Click += (s, e) =>
+            {
+                foreach (var kvp in fieldControls)
+                {
+                    var propName = kvp.Key;
+                    var control = kvp.Value;
+
+                    if (readOnlyFields.Contains(propName)) continue;
+
+                    // Picker fields must have a selection
+                    if (_pickers != null && _pickers.ContainsKey(propName) && control is TextBox pickerTxt)
+                    {
+                        if (pickerTxt.Tag == null || Convert.ToInt32(pickerTxt.Tag) == 0)
+                        {
+                            MessageBox.Show($"'{FormatHeader(propName)}' is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                    }
+                    // Required string fields must not be empty
+                    else if (control is TextBox txt && !txt.ReadOnly)
+                    {
+                        var prop = entityType.GetProperty(propName);
+                        if (prop != null)
+                        {
+                            var underlyingType = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
+                            bool isOptional = propName.ToLower().Contains("description") || propName.ToLower().Contains("address");
+                            if (underlyingType == typeof(string) && !isOptional && string.IsNullOrWhiteSpace(txt.Text))
+                            {
+                                MessageBox.Show($"'{FormatHeader(propName)}' is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                return;
+                            }
+                        }
+                    }
+                }
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            };
 
             var btnCancel = new Button
             {

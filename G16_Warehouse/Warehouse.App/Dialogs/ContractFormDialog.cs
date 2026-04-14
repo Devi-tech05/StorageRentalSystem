@@ -163,13 +163,60 @@ namespace Warehouse.App
                 Text = isEdit ? "Update" : "Save",
                 Size = new Size(80, 32),
                 Location = new Point(532, y),
-                DialogResult = DialogResult.OK,
                 BackColor = Color.FromArgb(26, 93, 184),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat
             };
             btnSave.FlatAppearance.BorderSize = 0;
-            btnSave.Click += (s, e) => CollectDetails();
+            btnSave.Click += (s, e) =>
+            {
+                if (_customerId == 0)
+                {
+                    MessageBox.Show("Please select a customer.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (_employeeId == 0)
+                {
+                    MessageBox.Show("Please select an employee.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (dgDetails.Rows.Count == 0)
+                {
+                    MessageBox.Show("Please add at least one contract detail row.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                for (int i = 0; i < dgDetails.Rows.Count; i++)
+                {
+                    var row = dgDetails.Rows[i];
+                    if (row.IsNewRow) continue;
+
+                    var storageId = row.Cells["StorageId"].Value?.ToString();
+                    if (string.IsNullOrEmpty(storageId) || storageId == "0")
+                    {
+                        MessageBox.Show($"Row {i + 1}: Please select a storage.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    var productId = row.Cells["ProductId"].Value?.ToString();
+                    if (string.IsNullOrEmpty(productId) || productId == "0")
+                    {
+                        MessageBox.Show($"Row {i + 1}: Please select a product.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    var quantity = row.Cells["Quantity"].Value?.ToString();
+                    if(quantity == null || !int.TryParse(quantity, out var q) || q <= 0)
+                    {
+                        MessageBox.Show($"Row {i + 1}: Please enter a valid quantity.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+
+                CollectDetails();
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            };
 
             var btnCancel = new Button { Text = "Cancel", Size = new Size(80, 32), Location = new Point(444, y), DialogResult = DialogResult.Cancel };
             this.Controls.Add(btnSave);

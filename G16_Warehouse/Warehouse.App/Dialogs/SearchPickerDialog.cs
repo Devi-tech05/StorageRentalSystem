@@ -95,6 +95,7 @@ namespace Warehouse.App
             foreach (var prop in properties)
             {
                 if (hideColumns != null && hideColumns.Contains(prop.Name)) continue;
+                if (prop.Name == idColumnName) continue;
                 grid.Columns.Add(prop.Name, FormatHeader(prop.Name));
             }
 
@@ -106,7 +107,6 @@ namespace Warehouse.App
                 Text = "Select",
                 Size = new Size(80, 32),
                 Location = new Point(600, 8),
-                DialogResult = DialogResult.OK,
                 BackColor = Color.FromArgb(26, 93, 184),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,

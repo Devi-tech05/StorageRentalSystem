@@ -79,8 +79,52 @@ namespace Warehouse.App.Dialogs
             this.Controls.Add(grpContact);
             y += 95;
 
-            var btnSave = new Button { Text = isEdit ? "Update" : "Save", Size = new Size(80, 30), Location = new Point(312, y), DialogResult = DialogResult.OK, BackColor = Color.FromArgb(26, 93, 184), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            var btnSave = new Button { Text = isEdit ? "Update" : "Save", Size = new Size(80, 30), Location = new Point(312, y), BackColor = Color.FromArgb(26, 93, 184), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
             btnSave.FlatAppearance.BorderSize = 0;
+            btnSave.Click += (s, e) =>
+            {
+                if (!IsLegal)
+                {
+                    if (string.IsNullOrWhiteSpace(txtFirstName.Text))
+                    {
+                        MessageBox.Show("First name is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    if (string.IsNullOrWhiteSpace(txtLastName.Text))
+                    {
+                        MessageBox.Show("Last name is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    if (string.IsNullOrWhiteSpace(txtPersonalId.Text))
+                    {
+                        MessageBox.Show("Personal ID is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+                else
+                {
+                    if (string.IsNullOrWhiteSpace(txtCompanyName.Text))
+                    {
+                        MessageBox.Show("Company name is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+                if (string.IsNullOrWhiteSpace(txtPhone.Text))
+                {
+                    MessageBox.Show("Phone is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var email = txtEmail.Text.Trim();
+                if (string.IsNullOrWhiteSpace(email) || !email.Contains("@") || !email.Contains("."))
+                {
+                    MessageBox.Show("Please enter a valid email address.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            };
             var btnCancel = new Button { Text = "Cancel", Size = new Size(80, 30), Location = new Point(224, y), DialogResult = DialogResult.Cancel };
             this.Controls.Add(btnSave); this.Controls.Add(btnCancel);
             this.AcceptButton = btnSave; this.CancelButton = btnCancel;
